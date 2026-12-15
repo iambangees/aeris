@@ -64,6 +64,20 @@
   .sun .cell { flex:1; background: var(--chip); border-radius: 12px; padding: 13px 6px; }
   .sun .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
   .sun .v { font-size: 19px; font-weight: 700; margin-top: 3px; }
+  .ic{flex:none;vertical-align:-.22em}
+  .brand{display:flex;gap:13px;align-items:center}.brand-tile{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#ffb454,#ff7a59 55%,#6ec3ff);box-shadow:0 12px 28px rgba(255,150,80,.28)}
+  .tbtn{display:inline-flex;align-items:center;gap:7px;transition:transform .18s,border-color .18s,background .18s}.tbtn:hover{transform:translateY(-1px);border-color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent2) 65%,transparent);outline-offset:2px}
+  .search .search-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}.search input{padding-left:43px}
+  .card{box-shadow:0 18px 45px rgba(0,0,0,.13);animation:rise .45s ease both}.card:nth-of-type(2){animation-delay:.05s}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .k{display:flex;align-items:center;gap:6px}.sun .k{justify-content:center}.stat .k .ic,.sun .k .ic{color:var(--accent)}
+  h3{display:flex;align-items:center;gap:8px}h3 .ic{color:var(--accent)}
+  .alert{display:flex;gap:10px;align-items:flex-start}.alert .ic{margin-top:1px;color:#ff8a7a}.alert.warn .ic{color:var(--accent)}
+  .hour{transition:transform .18s,background .18s}.hour:hover{transform:translateY(-2px)}
+  .r{display:flex;align-items:center;justify-content:center;gap:3px}.day .r{justify-content:flex-start}
+  .now .icon svg{width:100%;height:100%;filter:drop-shadow(0 10px 18px rgba(255,180,84,.25))}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   .foot { color: var(--muted); font-size: 12.5px; line-height: 1.65; margin-top: 20px; }
   .err { color: #ff8a7a; }
   @media (max-width: 520px) { .now .temp { font-size: 52px; } .day { grid-template-columns: 70px 26px 44px 1fr 74px; font-size: 13.5px; } }
@@ -89,19 +103,19 @@
 <body>
 <div class="wrap">
   <header>
-    <div>
+    <div class="brand"><span class="brand-tile" data-icon="cloudSun" data-icon-size="30"></span><div>
       <h1>Aeris</h1>
       <p class="tag">Weather, beautifully simplified.</p>
-    </div>
+    </div></div>
     <div class="tools">
       <button class="tbtn" id="btnUnits">°C</button>
-      <button class="tbtn" id="btnTheme">☀ / ☾</button>
+      <button class="tbtn" id="btnTheme" aria-label="Toggle light and dark theme"><span data-icon="sun" data-icon-size="17"></span><span aria-hidden="true">/</span><span data-icon="moon" data-icon-size="17"></span></button>
     </div>
   </header>
 
   <div class="search">
-    <input type="text" id="q" placeholder="Search a city — Lagos, London, New York, Tokyo…" autocomplete="off">
-    <button class="tbtn" id="btnLoc" title="Use my location">◎ My location</button>
+    <span class="search-ic" data-icon="search" data-icon-size="19"></span><input type="text" id="q" placeholder="Search a city — Lagos, London, New York, Tokyo…" autocomplete="off">
+    <button class="tbtn" id="btnLoc" title="Use my location"><span data-icon="location" data-icon-size="17"></span> My location</button>
     <div class="suggest" id="suggest"></div>
   </div>
 
@@ -120,35 +134,37 @@
   </div>
 
   <div class="card">
-    <h3>Next 24 hours</h3>
+    <h3><span data-icon="clock" data-icon-size="17"></span>Next 24 hours</h3>
     <div class="hours" id="hours"></div>
   </div>
 
   <div class="card">
-    <h3>Right now, in detail</h3>
+    <h3><span data-icon="gauge" data-icon-size="17"></span>Right now, in detail</h3>
     <div class="grid">
-      <div class="stat"><div class="k">Rain chance</div><div class="v" id="stRain">–</div><div class="s" id="stRainS"></div></div>
-      <div class="stat"><div class="k">Humidity</div><div class="v" id="stHum">–</div><div class="s" id="stHumS"></div></div>
-      <div class="stat"><div class="k">Wind</div><div class="v" id="stWind">–</div><div class="s" id="stWindS"></div></div>
-      <div class="stat"><div class="k">UV index</div><div class="v" id="stUV">–</div><div class="s" id="stUVS"></div></div>
+      <div class="stat"><div class="k"><span data-icon="droplet" data-icon-size="16"></span>Rain chance</div><div class="v" id="stRain">–</div><div class="s" id="stRainS"></div></div>
+      <div class="stat"><div class="k"><span data-icon="humidity" data-icon-size="16"></span>Humidity</div><div class="v" id="stHum">–</div><div class="s" id="stHumS"></div></div>
+      <div class="stat"><div class="k"><span data-icon="wind" data-icon-size="16"></span>Wind</div><div class="v" id="stWind">–</div><div class="s" id="stWindS"></div></div>
+      <div class="stat"><div class="k"><span data-icon="uv" data-icon-size="16"></span>UV index</div><div class="v" id="stUV">–</div><div class="s" id="stUVS"></div></div>
     </div>
     <div class="sun" style="margin-top:10px">
-      <div class="cell"><div class="k">☀ Sunrise</div><div class="v" id="sunUp">–</div></div>
-      <div class="cell"><div class="k">☾ Sunset</div><div class="v" id="sunDown">–</div></div>
-      <div class="cell"><div class="k">Day length</div><div class="v" id="dayLen">–</div></div>
+      <div class="cell"><div class="k"><span data-icon="sunrise" data-icon-size="16"></span>Sunrise</div><div class="v" id="sunUp">–</div></div>
+      <div class="cell"><div class="k"><span data-icon="sunset" data-icon-size="16"></span>Sunset</div><div class="v" id="sunDown">–</div></div>
+      <div class="cell"><div class="k"><span data-icon="clock" data-icon-size="16"></span>Day length</div><div class="v" id="dayLen">–</div></div>
     </div>
   </div>
 
   <div class="card">
-    <h3>7-day forecast</h3>
+    <h3><span data-icon="calendar" data-icon-size="17"></span>7-day forecast</h3>
     <div id="days"></div>
   </div>
 
   <p class="foot" id="footNote">Data: Open-Meteo (free, multi-model weather data), refreshed live for the place shown; times are that place's local time. Advisories above are generated from the forecast itself — they are <b>not</b> official warnings; for official alerts, check your national weather service (Nigeria: NiMet). Built by Bangees.</p>
 </div>
 
+<script src="icons.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
+AerisIcons.hydrate();
 const store = { get theme() { return localStorage.getItem("aeris-theme"); }, set theme(v) { localStorage.setItem("aeris-theme", v); },
                 get units() { return localStorage.getItem("aeris-units") || "c"; }, set units(v) { localStorage.setItem("aeris-units", v); } };
 document.documentElement.dataset.theme = store.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
@@ -169,17 +185,7 @@ const CODES = {
   80:["Light showers","showers"], 81:["Showers","showers"], 82:["Violent showers","showers"], 85:["Snow showers","snow"], 86:["Snow showers","snow"],
   95:["Thunderstorm","thunder"], 96:["Thunderstorm, hail","thunder"], 99:["Thunderstorm, hail","thunder"]
 };
-function icon(kind, night) {
-  const sun = '<circle cx="32" cy="32" r="11"/><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4"/>';
-  const moon = '<path d="M44 38a15 15 0 1 1-18-20 12 12 0 0 0 18 20z"/>';
-  const cloud = '<path d="M20 44a8 8 0 1 1 1.6-15.8A12 12 0 0 1 44 32a7 7 0 0 1-2 13.6z"/>';
-  const drops = '<path d="M24 50l-2 5M34 50l-2 5M44 50l-2 5"/>';
-  const bolt = '<path d="M33 44l-6 10h6l-3 8 10-12h-6l3-6z"/>';
-  const flakes = '<path d="M24 50v6M21 53h6M34 50v6M31 53h6M44 50v6M41 53h6"/>';
-  const fogL = '<path d="M16 48h32M20 55h24"/>';
-  const body = { clear: night ? moon : sun, partly: (night ? moon : sun) + cloud, cloudy: cloud, fog: cloud + fogL, drizzle: cloud + drops, rain: cloud + drops, showers: cloud + drops, snow: cloud + flakes, thunder: cloud + bolt }[kind] || cloud;
-  return `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-}
+function icon(kind, night) { return AerisIcons.weather(kind, night, 30); }
 const uvWord = (uv) => uv < 3 ? "Low — no protection needed" : uv < 6 ? "Moderate — shade at midday" : uv < 8 ? "High — sunscreen advised" : uv < 11 ? "Very high — protect skin & eyes" : "Extreme — avoid midday sun";
 const esc = (s) => s.replace(/</g, "&lt;");
 
@@ -242,7 +248,7 @@ function render(d) {
   $("hours").innerHTML = hourly.time.slice(hi, hi + 24).map((t, j) => {
     const i = hi + j, [ , k] = CODES[hourly.weather_code[i]] || ["", "cloudy"];
     const hr = new Date(t);
-    return `<div class="hour"><div class="h">${j === 0 ? "Now" : hr.toLocaleTimeString([], { hour: "numeric" })}</div>${icon(k, hourly.is_day[i] === 0)}<div class="t">${T(hourly.temperature_2m[i])}</div><div class="r">${hourly.precipitation_probability[i] == null ? "" : "💧" + hourly.precipitation_probability[i] + "%"}</div></div>`;
+    return `<div class="hour"><div class="h">${j === 0 ? "Now" : hr.toLocaleTimeString([], { hour: "numeric" })}</div>${icon(k, hourly.is_day[i] === 0)}<div class="t">${T(hourly.temperature_2m[i])}</div><div class="r">${hourly.precipitation_probability[i] == null ? "" : AerisIcons.icon("droplet", 13) + hourly.precipitation_probability[i] + "%"}</div></div>`;
   }).join("");
 
   // 7 days
@@ -252,19 +258,19 @@ function render(d) {
     const left = ((daily.temperature_2m_min[i] - wkMin) / (wkMax - wkMin || 1)) * 100;
     const width = Math.max(8, ((daily.temperature_2m_max[i] - daily.temperature_2m_min[i]) / (wkMax - wkMin || 1)) * 100);
     const label = i === 0 ? "Today" : new Date(t + "T12:00").toLocaleDateString([], { weekday: "short" });
-    return `<div class="day"><div>${label}</div>${icon(k, false)}<div class="r">${daily.precipitation_probability_max[i] == null ? "" : "💧" + daily.precipitation_probability_max[i] + "%"}</div><div class="bar"><i style="left:${left}%;width:${width}%"></i></div><div class="mm">${T(daily.temperature_2m_min[i])} · <b>${T(daily.temperature_2m_max[i])}</b></div></div>`;
+    return `<div class="day"><div>${label}</div>${icon(k, false)}<div class="r">${daily.precipitation_probability_max[i] == null ? "" : AerisIcons.icon("droplet", 13) + daily.precipitation_probability_max[i] + "%"}</div><div class="bar"><i style="left:${left}%;width:${width}%"></i></div><div class="mm">${T(daily.temperature_2m_min[i])} · <b>${T(daily.temperature_2m_max[i])}</b></div></div>`;
   }).join("");
 
   // advisories (derived from the forecast, not official warnings)
   const adv = [];
   const todayCode = daily.weather_code[0];
-  if ([95, 96, 99].includes(todayCode)) adv.push(["alert", "⛈ <b>Thunderstorms expected today.</b> Stay indoors during lightning and keep away from open water and tall trees."]);
-  if ((daily.precipitation_probability_max[0] ?? 0) >= 70) adv.push(["alert warn", `🌧 <b>Heavy rain likely today</b> — ${daily.precipitation_probability_max[0]}% chance. Plan for wet roads and possible local flooding.`]);
-  if ((daily.uv_index_max[0] ?? 0) >= 8) adv.push(["alert warn", `☀ <b>Very high UV today (max ${daily.uv_index_max[0].toFixed(0)}).</b> Sunscreen, shade at midday, protect your eyes.`]);
-  if ((daily.wind_gusts_10m_max[0] ?? 0) >= 50) adv.push(["alert warn", `🌬 <b>Strong wind gusts today</b> — up to ${WIND(daily.wind_gusts_10m_max[0])}. Secure loose items outdoors.`]);
-  if (c.apparent_temperature >= 40) adv.push(["alert warn", `🥵 <b>Extreme heat — feels like ${T(c.apparent_temperature)}.</b> Drink water, rest in shade, check on the elderly.`]);
+  if ([95, 96, 99].includes(todayCode)) adv.push(["alert", "storm", "<b>Thunderstorms expected today.</b> Stay indoors during lightning and keep away from open water and tall trees."]);
+  if ((daily.precipitation_probability_max[0] ?? 0) >= 70) adv.push(["alert warn", "rain", `<b>Heavy rain likely today</b> — ${daily.precipitation_probability_max[0]}% chance. Plan for wet roads and possible local flooding.`]);
+  if ((daily.uv_index_max[0] ?? 0) >= 8) adv.push(["alert warn", "uv", `<b>Very high UV today (max ${daily.uv_index_max[0].toFixed(0)}).</b> Sunscreen, shade at midday, protect your eyes.`]);
+  if ((daily.wind_gusts_10m_max[0] ?? 0) >= 50) adv.push(["alert warn", "wind", `<b>Strong wind gusts today</b> — up to ${WIND(daily.wind_gusts_10m_max[0])}. Secure loose items outdoors.`]);
+  if (c.apparent_temperature >= 40) adv.push(["alert warn", "thermometer", `<b>Extreme heat — feels like ${T(c.apparent_temperature)}.</b> Drink water, rest in shade, check on the elderly.`]);
   $("alerts").style.display = adv.length ? "block" : "none";
-  $("alerts").innerHTML = adv.map(([cls, html]) => `<div class="${cls}">${html}</div>`).join("");
+  $("alerts").innerHTML = adv.map(([cls, ic, html]) => `<div class="${cls}">${AerisIcons.icon(ic, 20)}<span>${html}</span></div>`).join("");
 }
 
 // search
@@ -307,7 +313,8 @@ $("btnLoc").onclick = () => {
 load(6.4541, 3.3947, "Lagos, Nigeria");
 </script>
 
-<footer class="bangees-more" style="margin-top:44px;background:#081226;color:#e8eefc;padding:22px 16px 26px;text-align:center;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><nav style="font-size:15px;line-height:2;"><a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;">More projects by Bangees →</a></nav></footer>
+<footer class="bangees-more" style="margin-top:44px;background:#081226;color:#e8eefc;padding:22px 16px 26px;text-align:center;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><nav style="font-size:15px;line-height:2;"><a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;">More projects by Bangees</a></nav></footer>
+<script>document.querySelector(".bangees-more a").insertAdjacentHTML("afterbegin", AerisIcons.icon("sparkles",16)+" ");document.querySelector(".bangees-more a").insertAdjacentHTML("beforeend", " "+AerisIcons.icon("arrow",16));</script>
 <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function(){}); }</script>
 </body>
 </html>
