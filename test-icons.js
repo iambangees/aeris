@@ -6,5 +6,5 @@ for(const k of ['clear','partly','cloudy','fog','drizzle','rain','showers','snow
 assert(I.weather('clear',true)!==I.weather('clear',false));
 const src=['index.html','icons.js','sw.js'].map(f=>fs.readFileSync(path.join(__dirname,'site',f),'utf8')).join('\n');
 assert(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(src),'emoji/symbol icon left in source');
-assert(src.includes('aeris-pwa-v7')&&src.includes('./icons.js'));
+assert(src.includes('aeris-pwa-v8')&&src.includes('./icons.js'));
 console.log(`Aeris icon tests passed (${names.length} icons)`);
