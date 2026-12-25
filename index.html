@@ -78,6 +78,39 @@
   .r{display:flex;align-items:center;justify-content:center;gap:3px}.day .r{justify-content:flex-start}
   .now .icon svg{width:100%;height:100%;filter:drop-shadow(0 10px 18px rgba(255,180,84,.25))}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; background:var(--chip); border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:7px 12px; font-size:13px; font-weight:600; cursor:pointer; min-height:36px; transition:transform .18s,border-color .18s,color .18s,background .18s; }
+  .chip:hover { transform:translateY(-1px); color:var(--text); }
+  .chip[aria-pressed="true"] { color:var(--text); border-color:var(--accent); background:color-mix(in srgb,var(--accent) 16%,transparent); }
+  .chip .ic { color:var(--accent); }
+  .seg { display:inline-flex; background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:3px; }
+  .seg button { border:0; background:transparent; color:var(--muted); font:inherit; font-size:13px; font-weight:700; padding:6px 12px; border-radius:999px; cursor:pointer; min-height:32px; transition:color .18s,background .18s; }
+  .seg button[aria-pressed="true"] { background:var(--accent); color:#1c1206; }
+  [data-theme="light"] .seg button[aria-pressed="true"] { color:#fff; }
+  .chart { width:100%; height:auto; display:block; }
+  .chart .grid-line { stroke:var(--line); stroke-width:1; }
+  .chart .axis { fill:var(--muted); font-size:11px; }
+  .chart .peak-label { fill:var(--text); font-size:12px; font-weight:700; }
+  .chart-summary { color:var(--muted); font-size:13.5px; line-height:1.55; margin:8px 2px 12px; }
+  .chart-summary b { color:var(--text); }
+  .chart-empty { color:var(--muted); font-size:14px; padding:26px 6px; text-align:center; }
+  .sunarc { width:100%; max-width:420px; height:auto; display:block; margin:2px auto 4px; }
+  .sunarc .arc-bg { fill:none; stroke:var(--line); stroke-width:2; stroke-dasharray:3 5; stroke-linecap:round; }
+  .sunarc .arc-done { fill:none; stroke:var(--accent); stroke-width:2.6; stroke-linecap:round; }
+  .sunarc .horizon { stroke:var(--line); stroke-width:1.6; stroke-linecap:round; }
+  .sunarc .sun-dot { fill:var(--accent); stroke:var(--bg2); stroke-width:2; }
+  .sunarc .sun-glow { fill:color-mix(in srgb,var(--accent) 26%,transparent); }
+  .sunarc text { fill:var(--muted); font-size:11px; }
+  .sunarc .arc-main { fill:var(--text); font-size:13.5px; font-weight:700; }
+  .wind-flex { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .compass { width:56px; height:56px; flex:none; }
+  .compass .ring { fill:none; stroke:var(--line); stroke-width:1.6; }
+  .compass .tick { stroke:var(--muted); stroke-width:1.4; stroke-linecap:round; }
+  .compass text { fill:var(--muted); font-size:8.5px; font-weight:700; }
+  .compass .needle-from { stroke:var(--accent); stroke-width:2.6; stroke-linecap:round; }
+  .compass .needle-tail { stroke:var(--muted); stroke-width:2; stroke-linecap:round; opacity:.65; }
+  .compass .hub { fill:var(--accent); }
   .foot { color: var(--muted); font-size: 12.5px; line-height: 1.65; margin-top: 20px; }
   .err { color: #ff8a7a; }
   @media (max-width: 520px) { .now .temp { font-size: 52px; } .day { grid-template-columns: 70px 26px 44px 1fr 74px; font-size: 13.5px; } }
@@ -134,7 +167,22 @@
   </div>
 
   <div class="card">
-    <h3><span data-icon="clock" data-icon-size="17"></span>Next 24 hours</h3>
+    <h3><span data-icon="chart" data-icon-size="17"></span><span id="hoursTitle">Next 24 hours</span></h3>
+    <div class="controls">
+      <div class="chips" id="metricChips" role="group" aria-label="Chart metric">
+        <button class="chip" data-metric="temp" aria-pressed="true"><span data-icon="thermometer" data-icon-size="15"></span>Temperature</button>
+        <button class="chip" data-metric="rain" aria-pressed="false"><span data-icon="droplet" data-icon-size="15"></span>Rain chance</button>
+        <button class="chip" data-metric="rainfall" aria-pressed="false"><span data-icon="rain" data-icon-size="15"></span>Rainfall</button>
+        <button class="chip" data-metric="uv" aria-pressed="false"><span data-icon="uv" data-icon-size="15"></span>UV index</button>
+      </div>
+      <div class="seg" id="rangeSeg" role="group" aria-label="Forecast range">
+        <button data-range="12" aria-pressed="false">12h</button>
+        <button data-range="24" aria-pressed="true">24h</button>
+        <button data-range="48" aria-pressed="false">48h</button>
+      </div>
+    </div>
+    <div id="chartBox"></div>
+    <p class="chart-summary" id="chartSummary"></p>
     <div class="hours" id="hours"></div>
   </div>
 
@@ -143,9 +191,10 @@
     <div class="grid">
       <div class="stat"><div class="k"><span data-icon="droplet" data-icon-size="16"></span>Rain chance</div><div class="v" id="stRain">–</div><div class="s" id="stRainS"></div></div>
       <div class="stat"><div class="k"><span data-icon="humidity" data-icon-size="16"></span>Humidity</div><div class="v" id="stHum">–</div><div class="s" id="stHumS"></div></div>
-      <div class="stat"><div class="k"><span data-icon="wind" data-icon-size="16"></span>Wind</div><div class="v" id="stWind">–</div><div class="s" id="stWindS"></div></div>
+      <div class="stat"><div class="wind-flex"><div><div class="k"><span data-icon="wind" data-icon-size="16"></span>Wind</div><div class="v" id="stWind">–</div><div class="s" id="stWindS"></div></div><div id="compassBox" title="Compass: needle points to where the wind blows from"></div></div></div>
       <div class="stat"><div class="k"><span data-icon="uv" data-icon-size="16"></span>UV index</div><div class="v" id="stUV">–</div><div class="s" id="stUVS"></div></div>
     </div>
+    <div id="sunArcBox"></div>
     <div class="sun" style="margin-top:10px">
       <div class="cell"><div class="k"><span data-icon="sunrise" data-icon-size="16"></span>Sunrise</div><div class="v" id="sunUp">–</div></div>
       <div class="cell"><div class="k"><span data-icon="sunset" data-icon-size="16"></span>Sunset</div><div class="v" id="sunDown">–</div></div>
@@ -158,10 +207,11 @@
     <div id="days"></div>
   </div>
 
-  <p class="foot" id="footNote">Data: Open-Meteo (free, multi-model weather data), refreshed live for the place shown; times are that place's local time. Advisories above are generated from the forecast itself — they are <b>not</b> official warnings; for official alerts, check your national weather service (Nigeria: NiMet). Built by Bangees.</p>
+  <p class="foot" id="footNote">Data: Open-Meteo (free, multi-model weather data), refreshed live for the place shown; times are that place's local time. Advisories above are generated from the forecast itself — they are <b>not</b> official warnings; for official alerts, check your national weather service (Nigeria: NiMet). The chart, sun arc and compass are drawn from the same Open-Meteo fields; summaries like the driest stretch are derived from those values, not separate forecasts. Built by Bangees.</p>
 </div>
 
 <script src="icons.js"></script>
+<script src="helpers.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 AerisIcons.hydrate();
@@ -176,6 +226,17 @@ const T = (c) => store.units === "c" ? Math.round(c) + "°" : Math.round(c * 9 /
 const WIND = (k) => store.units === "c" ? Math.round(k) + " km/h" : Math.round(k * 0.621) + " mph";
 const DIRS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
 const dirName = (deg) => DIRS[Math.round(deg / 22.5) % 16];
+const H = AerisHelpers;
+let chartMetric = ["temp", "rain", "rainfall", "uv"].includes(localStorage.getItem("aeris-chart-metric")) ? localStorage.getItem("aeris-chart-metric") : "temp";
+let chartRange = [12, 24, 48].includes(+localStorage.getItem("aeris-chart-range")) ? +localStorage.getItem("aeris-chart-range") : 24;
+function syncChartControls() {
+  document.querySelectorAll("#metricChips .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.metric === chartMetric)));
+  document.querySelectorAll("#rangeSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.range === chartRange)));
+  $("hoursTitle").textContent = `Next ${chartRange} hours`;
+}
+document.querySelectorAll("#metricChips .chip").forEach(b => b.onclick = () => { chartMetric = b.dataset.metric; localStorage.setItem("aeris-chart-metric", chartMetric); syncChartControls(); if (lastData) render(lastData); });
+document.querySelectorAll("#rangeSeg button").forEach(b => b.onclick = () => { chartRange = +b.dataset.range; localStorage.setItem("aeris-chart-range", chartRange); syncChartControls(); if (lastData) render(lastData); });
+syncChartControls();
 
 const CODES = {
   0:["Clear sky","clear"], 1:["Mainly clear","clear"], 2:["Partly cloudy","partly"], 3:["Overcast","cloudy"],
@@ -196,7 +257,7 @@ async function load(lat, lon, name) {
   $("placeLine").innerHTML = `<b>${esc(name)}</b> · loading…`;
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m` +
-    `&hourly=temperature_2m,precipitation_probability,weather_code,uv_index,is_day` +
+    `&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day` +
     `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,wind_gusts_10m_max` +
     `&timezone=auto&forecast_days=7`;
   try {
@@ -211,6 +272,107 @@ async function load(lat, lon, name) {
     if (cache) { const c = JSON.parse(cache); lastData = c.d; placeName = c.name; render(c.d); $("placeLine").innerHTML += ` · <span class="err">live update failed — showing the last good data from ${new Date(c.at).toLocaleTimeString()}</span>`; }
     else $("placeLine").innerHTML = `<b>${esc(name)}</b> · <span class="err">couldn't load weather right now — the data service may be busy. Reload to retry.</span>`;
   }
+}
+
+const hourLabel = (t, withDay) => new Date(t).toLocaleString([], withDay ? { weekday: "short", hour: "numeric" } : { hour: "numeric" });
+
+function renderChart(hourly, hi) {
+  const times = hourly.time.slice(hi, hi + chartRange);
+  const imperial = store.units === "f";
+  const cfg = {
+    temp: { label: "Temperature", color: "var(--accent)", fixed: [null, null],
+      values: (hourly.temperature_2m || []).slice(hi, hi + chartRange).map(v => v == null ? null : imperial ? v * 9 / 5 + 32 : v),
+      fmt: v => Math.round(v) + "°" },
+    rain: { label: "Rain chance", color: "var(--accent2)", fixed: [0, 100],
+      values: (hourly.precipitation_probability || []).slice(hi, hi + chartRange),
+      fmt: v => Math.round(v) + "%" },
+    rainfall: { label: "Rainfall", color: "var(--accent2)", fixed: [0, null],
+      values: (hourly.precipitation || []).slice(hi, hi + chartRange).map(v => v == null ? null : imperial ? v / 25.4 : v),
+      fmt: v => imperial ? v.toFixed(2) + " in" : v.toFixed(1) + " mm" },
+    uv: { label: "UV index", color: "var(--accent)", fixed: [0, null],
+      values: (hourly.uv_index || []).slice(hi, hi + chartRange),
+      fmt: v => (Math.round(v * 10) / 10).toString() }
+  }[chartMetric];
+  const st = H.stats(cfg.values);
+  if (!st) {
+    $("chartBox").innerHTML = `<div class="chart-empty">Open-Meteo returned no ${cfg.label.toLowerCase()} values for this range.</div>`;
+    $("chartSummary").textContent = "";
+    return;
+  }
+  const W = 640, Hh = 190, pad = { left: 42, right: 16, top: 22, bottom: 26 };
+  const { points, min, max } = H.chartPoints(cfg.values, W, Hh, pad, cfg.fixed[0], cfg.fixed[1]);
+  const base = Hh - pad.bottom;
+  const peakPt = points.find(p => p.i === st.peak.i), lowPt = points.find(p => p.i === st.low.i);
+  const ticks = [0, Math.floor((times.length - 1) / 3), Math.floor(2 * (times.length - 1) / 3), times.length - 1]
+    .filter((v, i, a) => a.indexOf(v) === i);
+  const tickX = i => pad.left + (times.length === 1 ? 0 : i / (times.length - 1)) * (W - pad.left - pad.right);
+  $("chartBox").innerHTML =
+    `<svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${cfg.label} chart for the next ${chartRange} hours. Peak ${cfg.fmt(st.peak.v)} at ${hourLabel(times[st.peak.i], chartRange > 24)}">` +
+    `<defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cfg.color}" stop-opacity=".32"/><stop offset="1" stop-color="${cfg.color}" stop-opacity=".02"/></linearGradient></defs>` +
+    [pad.top, (pad.top + base) / 2, base].map(y => `<line class="grid-line" x1="${pad.left}" x2="${W - pad.right}" y1="${y}" y2="${y}"/>`).join("") +
+    `<text class="axis" x="${pad.left - 7}" y="${pad.top + 4}" text-anchor="end">${cfg.fmt(max)}</text>` +
+    `<text class="axis" x="${pad.left - 7}" y="${base + 4}" text-anchor="end">${cfg.fmt(min)}</text>` +
+    `<path d="${H.areaPath(points, base)}" fill="url(#chartFill)"/>` +
+    `<path d="${H.smoothPath(points)}" fill="none" stroke="${cfg.color}" stroke-width="2.6" stroke-linecap="round"/>` +
+    points.map(p => `<circle cx="${p.x}" cy="${p.y}" r="2.4" fill="${cfg.color}"><title>${hourLabel(times[p.i], chartRange > 24)} — ${cfg.fmt(p.v)}</title></circle>`).join("") +
+    (peakPt ? `<circle cx="${peakPt.x}" cy="${peakPt.y}" r="4.6" fill="none" stroke="${cfg.color}" stroke-width="2"/><text class="peak-label" x="${Math.min(W - 70, Math.max(48, peakPt.x))}" y="${Math.max(14, peakPt.y - 10)}" text-anchor="middle">${cfg.fmt(st.peak.v)}</text>` : "") +
+    ticks.map(i => `<text class="axis" x="${tickX(i)}" y="${Hh - 7}" text-anchor="${i === 0 ? "start" : i === times.length - 1 ? "end" : "middle"}">${i === 0 ? "Now" : hourLabel(times[i], chartRange > 24)}</text>`).join("") +
+    `</svg>`;
+  const at = i => hourLabel(times[i], chartRange > 24);
+  let summary = "";
+  if (chartMetric === "temp") summary = `Warmest <b>${cfg.fmt(st.peak.v)}</b> at ${at(st.peak.i)} · coolest <b>${cfg.fmt(st.low.v)}</b> at ${at(st.low.i)} in the next ${chartRange} hours.`;
+  else if (chartMetric === "rain") {
+    const dry = H.driestWindow(cfg.values, 3);
+    summary = `Peak rain chance <b>${cfg.fmt(st.peak.v)}</b> at ${at(st.peak.i)}` +
+      (dry ? ` · driest 3-hour stretch <b>${at(dry.start)}–${at(Math.min(times.length - 1, dry.start + 3))}</b> (avg ${Math.round(dry.avg)}%, derived from the hourly chances)` : "") + `.`;
+  }
+  else if (chartMetric === "rainfall") summary = `Forecast rainfall totals <b>${cfg.fmt(st.total)}</b> over the next ${chartRange} hours, wettest hour <b>${cfg.fmt(st.peak.v)}</b> at ${at(st.peak.i)}. Amounts are model estimates, not measurements.`;
+  else summary = `UV peaks at <b>${cfg.fmt(st.peak.v)}</b> at ${at(st.peak.i)} — ${uvWord(st.peak.v).toLowerCase()}.`;
+  $("chartSummary").innerHTML = summary;
+}
+
+function renderSunArc(c, daily) {
+  const up = new Date(daily.sunrise[0]), down = new Date(daily.sunset[0]);
+  const a = H.sunArc(new Date(c.time).getTime(), up.getTime(), down.getTime(), 160, 112, 92);
+  const fmtT = d => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  let main, sub;
+  if (a.state === "day") { main = `${H.durationText(a.daylightLeftMs)} of daylight left`; sub = "Sun position from today's sunrise and sunset"; }
+  else if (a.state === "before") { main = `Sunrise in ${H.durationText(a.untilSunriseMs)}`; sub = "Sun position from today's sunrise and sunset"; }
+  else {
+    const tomorrow = daily.sunrise[1] ? new Date(daily.sunrise[1]) : null;
+    main = tomorrow ? `Next sunrise ${fmtT(tomorrow)} tomorrow` : "The sun has set for today";
+    sub = `Sunset was ${H.durationText(a.sinceSunsetMs)} ago`;
+  }
+  const progress = a.fraction > 0.005
+    ? `<path class="arc-done" d="M68,112 A92,92 0 0 1 ${a.x},${a.y}"/>` : "";
+  $("sunArcBox").innerHTML =
+    `<svg class="sunarc" viewBox="0 0 320 140" role="img" aria-label="Sun arc. Sunrise ${fmtT(up)}, sunset ${fmtT(down)}. ${main}.">` +
+    `<path class="arc-bg" d="M68,112 A92,92 0 0 1 252,112"/>${progress}` +
+    `<line class="horizon" x1="34" x2="286" y1="112" y2="112"/>` +
+    `<circle class="sun-glow" cx="${a.x}" cy="${a.y}" r="15"/><circle class="sun-dot" cx="${a.x}" cy="${a.y}" r="8"/>` +
+    `<text x="68" y="130" text-anchor="middle">Sunrise ${fmtT(up)}</text>` +
+    `<text x="252" y="130" text-anchor="middle">Sunset ${fmtT(down)}</text>` +
+    `<text class="arc-main" x="160" y="86" text-anchor="middle">${main}</text>` +
+    `<text x="160" y="102" text-anchor="middle">${sub}</text></svg>`;
+}
+
+function renderCompass(deg) {
+  const cp = H.compass(deg);
+  const rad = (cp.deg - 90) * Math.PI / 180;
+  const x2 = 28 + 19 * Math.cos(rad), y2 = 28 + 19 * Math.sin(rad);
+  const x1 = 28 - 13 * Math.cos(rad), y1 = 28 - 13 * Math.sin(rad);
+  const ticks = [0, 90, 180, 270].map(d => {
+    const r = (d - 90) * Math.PI / 180;
+    return `<line class="tick" x1="${28 + 22 * Math.cos(r)}" y1="${28 + 22 * Math.sin(r)}" x2="${28 + 25 * Math.cos(r)}" y2="${28 + 25 * Math.sin(r)}"/>`;
+  }).join("");
+  $("compassBox").innerHTML =
+    `<svg class="compass" viewBox="0 0 56 56" role="img" aria-label="Wind compass: wind blowing from the ${cp.point}, ${Math.round(cp.deg)} degrees">` +
+    `<circle class="ring" cx="28" cy="28" r="25"/>${ticks}` +
+    `<text x="28" y="11" text-anchor="middle">N</text><text x="49" y="31" text-anchor="middle">E</text>` +
+    `<text x="28" y="52" text-anchor="middle">S</text><text x="7" y="31" text-anchor="middle">W</text>` +
+    `<line class="needle-tail" x1="28" y1="28" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>` +
+    `<line class="needle-from" x1="28" y1="28" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>` +
+    `<circle class="hub" cx="28" cy="28" r="3"/></svg>`;
 }
 
 function render(d) {
@@ -234,7 +396,8 @@ function render(d) {
   $("stHum").textContent = c.relative_humidity_2m + "%";
   $("stHumS").textContent = c.relative_humidity_2m >= 80 ? "Very humid — heavy air" : c.relative_humidity_2m >= 60 ? "Humid" : c.relative_humidity_2m >= 35 ? "Comfortable" : "Dry air";
   $("stWind").textContent = WIND(c.wind_speed_10m);
-  $("stWindS").textContent = `From ${dirName(c.wind_direction_10m)} · gusts ${WIND(c.wind_gusts_10m)}`;
+  $("stWindS").textContent = `From ${dirName(c.wind_direction_10m)} (${Math.round(H.normDeg(c.wind_direction_10m))}°) · gusts ${WIND(c.wind_gusts_10m)}`;
+  renderCompass(c.wind_direction_10m);
   $("stUV").textContent = uvNow == null ? "—" : uvNow.toFixed(0);
   $("stUVS").textContent = (uvNow == null ? "" : uvWord(uvNow) + " · ") + `Today's max: ${daily.uv_index_max[0]?.toFixed(0) ?? "—"}`;
 
@@ -243,9 +406,11 @@ function render(d) {
   $("sunDown").textContent = down.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   const mins = Math.round((down - up) / 60000);
   $("dayLen").textContent = Math.floor(mins / 60) + "h " + (mins % 60) + "m";
+  renderSunArc(c, daily);
+  renderChart(hourly, hi);
 
-  // next 24 hours
-  $("hours").innerHTML = hourly.time.slice(hi, hi + 24).map((t, j) => {
+  // hourly chips follow the selected range
+  $("hours").innerHTML = hourly.time.slice(hi, hi + chartRange).map((t, j) => {
     const i = hi + j, [ , k] = CODES[hourly.weather_code[i]] || ["", "cloudy"];
     const hr = new Date(t);
     return `<div class="hour"><div class="h">${j === 0 ? "Now" : hr.toLocaleTimeString([], { hour: "numeric" })}</div>${icon(k, hourly.is_day[i] === 0)}<div class="t">${T(hourly.temperature_2m[i])}</div><div class="r">${hourly.precipitation_probability[i] == null ? "" : AerisIcons.icon("droplet", 13) + hourly.precipitation_probability[i] + "%"}</div></div>`;
