@@ -31,7 +31,9 @@
     gauge: '<path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.3"' + F + '/><path d="M3.5 21h17"/>',
     sparkles: '<path d="M11 3.5l1.7 5 5 1.7-5 1.7L11 17l-1.7-5.1-5-1.7 5-1.7Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/>',
     arrow: '<path d="M4 12h15M14 6l6 6-6 6"/>',
-    check: '<path d="m4.5 12.5 5 5L19.5 6.5"/>'
+    check: '<path d="m4.5 12.5 5 5L19.5 6.5"/>',
+    chart: '<path d="M3.5 3.5v17h17"/><path d="m6.5 15.5 4-5 3.5 3 5-6.5"/><circle cx="10.5" cy="10.5" r="1.2"' + F + '/><circle cx="19" cy="7" r="1.2"' + F + '/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/><circle cx="12" cy="12" r="1.1"' + F + '/>'
   };
   function icon(name, size) {
     var body = ICONS[name] || ICONS.cloud;

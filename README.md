@@ -5,10 +5,10 @@
 A clean one-page weather app:
 
 - **Live conditions** — current temperature, feels-like, condition, day high/low
-- **Hourly forecast** — the next 24 hours with temperature, condition icons and rain probability
+- **Hourly forecast** — 12/24/48-hour chart with temperature, rain chance, rainfall and UV metric tabs (peak + derived driest-stretch summaries), plus hour chips with condition icons
 - **7-day forecast** — daily conditions, rain probability, and min–max temperature range bars
 - **Detail cards** — rain chance (with today's max and rainfall so far), humidity, wind speed/direction/gusts, UV index now and today's max with plain-language guidance
-- **Sunrise & sunset** — plus day length, in the place's own local time
+- **Sunrise & sunset** — sun-position arc, daylight remaining and day length, in the place's own local time; wind compass showing where the wind blows from
 - **Location search** — any city on Earth (Open-Meteo geocoding), plus a "my location" button
 - **Advisories** — thunderstorm, heavy-rain, high-UV, strong-wind and extreme-heat notices generated from the forecast itself
 - **Light & dark themes** — toggle in the corner; remembers your choice, follows your system by default. °C/°F toggle too

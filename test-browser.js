@@ -6,13 +6,35 @@ const server=http.createServer((req,res)=>{let p=decodeURIComponent(req.url.spli
 const browser=await puppeteer.launch({args:['--no-sandbox']});const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.setRequestInterception(true);page.on('request',req=>{const u=req.url();
  if(u.includes('api.open-meteo.com')){const now=new Date();now.setMinutes(0,0,0);const iso=d=>d.toISOString().slice(0,16);const hours=Array.from({length:48},(_,i)=>{const d=new Date(now);d.setHours(d.getHours()+i);return d});const days=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()+i);return d});
-  return req.respond({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({current:{time:iso(now),temperature_2m:31,relative_humidity_2m:74,apparent_temperature:36,is_day:1,precipitation:0,weather_code:95,wind_speed_10m:18,wind_direction_10m:220,wind_gusts_10m:55},hourly:{time:hours.map(iso),temperature_2m:hours.map((_,i)=>29+i%5),precipitation_probability:hours.map((_,i)=>20+i%60),weather_code:hours.map((_,i)=>[0,2,61,95][i%4]),uv_index:hours.map(()=>7),is_day:hours.map(()=>1)},daily:{time:days.map(d=>d.toISOString().slice(0,10)),weather_code:[95,61,2,0,3,71,45],temperature_2m_max:[33,32,34,35,31,30,29],temperature_2m_min:[25,24,25,26,24,23,22],sunrise:days.map(d=>d.toISOString().slice(0,10)+'T06:20'),sunset:days.map(d=>d.toISOString().slice(0,10)+'T18:45'),uv_index_max:[9,8,7,10,6,5,4],precipitation_probability_max:[80,70,30,10,40,20,15],wind_gusts_10m_max:[55,40,30,25,35,20,18]}})})}
+  return req.respond({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({current:{time:iso(now),temperature_2m:31,relative_humidity_2m:74,apparent_temperature:36,is_day:1,precipitation:0,weather_code:95,wind_speed_10m:18,wind_direction_10m:220,wind_gusts_10m:55},hourly:{time:hours.map(iso),temperature_2m:hours.map((_,i)=>29+i%5),precipitation_probability:hours.map((_,i)=>20+i%60),precipitation:hours.map((_,i)=>(i%5)*0.4),weather_code:hours.map((_,i)=>[0,2,61,95][i%4]),uv_index:hours.map(()=>7),is_day:hours.map(()=>1)},daily:{time:days.map(d=>d.toISOString().slice(0,10)),weather_code:[95,61,2,0,3,71,45],temperature_2m_max:[33,32,34,35,31,30,29],temperature_2m_min:[25,24,25,26,24,23,22],sunrise:days.map(d=>d.toISOString().slice(0,10)+'T06:20'),sunset:days.map(d=>d.toISOString().slice(0,10)+'T18:45'),uv_index_max:[9,8,7,10,6,5,4],precipitation_probability_max:[80,70,30,10,40,20,15],wind_gusts_10m_max:[55,40,30,25,35,20,18]}})})}
  req.continue()});
 await page.setViewport({width:1280,height:900});await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'networkidle0'});
 await page.waitForSelector('#hours .hour svg');
 let m=await page.evaluate(()=>({svgs:document.querySelectorAll('svg.ic').length,text:document.body.innerText,overflow:document.documentElement.scrollWidth-innerWidth,alerts:document.querySelectorAll('.alert svg').length}));
 assert(m.svgs>=45,'svg count '+m.svgs);assert(m.alerts>=3);assert(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(m.text),'emoji in DOM');assert(m.overflow<=1,'desktop overflow '+m.overflow);
+// hourly depth: chart + metric/range controls, sun arc, compass
+let d=await page.evaluate(()=>({chart:!!document.querySelector('#chartBox svg.chart'),summary:document.getElementById('chartSummary').textContent,hours:document.querySelectorAll('#hours .hour').length,arc:document.querySelector('#sunArcBox svg')?.getAttribute('aria-label')||'',compass:document.querySelector('#compassBox svg')?.getAttribute('aria-label')||'',title:document.getElementById('hoursTitle').textContent}));
+assert(d.chart&&/Warmest/.test(d.summary),'temp chart + summary: '+d.summary);
+assert(d.hours===24&&d.title==='Next 24 hours','24h default');
+assert(/Sun arc/.test(d.arc)&&/Sunrise/.test(d.arc),'sun arc: '+d.arc);
+assert(/from the SW, 220 degrees/.test(d.compass),'compass from-direction: '+d.compass);
+await page.click('[data-metric="rain"]');await new Promise(r=>setTimeout(r,200));
+d=await page.evaluate(()=>({summary:document.getElementById('chartSummary').textContent,pressed:document.querySelector('[data-metric="rain"]').getAttribute('aria-pressed')}));
+assert(/Peak rain chance/.test(d.summary)&&/driest 3-hour stretch/.test(d.summary)&&/derived/.test(d.summary),'rain summary: '+d.summary);
+assert(d.pressed==='true','rain chip pressed');
+await page.click('[data-metric="rainfall"]');await new Promise(r=>setTimeout(r,200));
+d=await page.evaluate(()=>document.getElementById('chartSummary').textContent);
+assert(/Forecast rainfall totals/.test(d)&&/model estimates, not measurements/.test(d),'rainfall summary: '+d);
+await page.click('[data-metric="uv"]');await new Promise(r=>setTimeout(r,200));
+d=await page.evaluate(()=>document.getElementById('chartSummary').textContent);
+assert(/UV peaks at/.test(d),'uv summary: '+d);
+await page.click('[data-range="48"]');await new Promise(r=>setTimeout(r,200));
+d=await page.evaluate(()=>({hours:document.querySelectorAll('#hours .hour').length,title:document.getElementById('hoursTitle').textContent,stored:localStorage.getItem('aeris-chart-range')}));
+assert(d.hours===48&&d.title==='Next 48 hours'&&d.stored==='48','48h range: '+JSON.stringify(d));
+await page.click('[data-metric="rain"]');await page.click('[data-range="24"]');await new Promise(r=>setTimeout(r,250));
 await page.screenshot({path:path.join(__dirname,'test-screenshot-desktop.png'),fullPage:true});
+const clip=await page.evaluate(()=>{const a=document.getElementById('chartBox').closest('.card').getBoundingClientRect();const b=document.getElementById('sunArcBox').closest('.card').getBoundingClientRect();return{x:0,y:Math.min(a.top,b.top)+scrollY-8,width:innerWidth,height:Math.max(a.bottom,b.bottom)-Math.min(a.top,b.top)+16}});
+await page.screenshot({path:path.join(__dirname,'depth-screenshot.png'),clip});
 await page.setViewport({width:360,height:740});await new Promise(r=>setTimeout(r,300));
 m=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth}));assert(m.overflow<=1,'mobile overflow '+m.overflow);
 await page.screenshot({path:path.join(__dirname,'test-screenshot-mobile.png'),fullPage:true});
