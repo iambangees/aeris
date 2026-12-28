@@ -9,7 +9,7 @@ A clean one-page weather app:
 - **7-day forecast** — daily conditions, rain probability, and min–max temperature range bars
 - **Detail cards** — rain chance (with today's max and rainfall so far), humidity, wind speed/direction/gusts, UV index now and today's max with plain-language guidance
 - **Sunrise & sunset** — sun-position arc, daylight remaining and day length, in the place's own local time; wind compass showing where the wind blows from
-- **Location search** — any city on Earth (Open-Meteo geocoding), plus a "my location" button
+- **Your places** — saved places and recents (stored in your browser only), Nigeria-first quick picks (Lagos, Abuja, Kano, Port Harcourt, Ibadan, Enugu), reopening where you left off, and a two-city compare with derived differences; plus location search for any city on Earth (Open-Meteo geocoding) and a "my location" button
 - **Advisories** — thunderstorm, heavy-rain, high-UV, strong-wind and extreme-heat notices generated from the forecast itself
 - **Light & dark themes** — toggle in the corner; remembers your choice, follows your system by default. °C/°F toggle too
 

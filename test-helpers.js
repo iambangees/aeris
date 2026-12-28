@@ -61,4 +61,43 @@ ok(H.durationText(45 * 60000) === '45 min', 'minutes');
 ok(H.durationText(125 * 60000) === '2h 5m', 'hours+minutes');
 ok(H.durationText(180 * 60000) === '3h', 'whole hours');
 
+// places: quick picks, cleaning, dedupe, saved/recents, compare
+ok(H.QUICK_PLACES.length === 6 && H.QUICK_PLACES[0].name === 'Lagos, Nigeria', 'Nigeria-first quick picks, Lagos first');
+ok(H.QUICK_PLACES.every(p => H.cleanPlace(p)), 'all quick picks are valid places');
+ok(H.cleanPlace({ name: '  Abuja, Nigeria ', lat: 9.07654, lon: 7.39864 }).lat === 9.0765, 'place cleaned + coords rounded');
+ok(H.cleanPlace({ name: '', lat: 1, lon: 1 }) === null, 'nameless place rejected');
+ok(H.cleanPlace({ name: 'X', lat: 91, lon: 0 }) === null && H.cleanPlace({ name: 'X', lat: 0, lon: 181 }) === null, 'out-of-range coords rejected');
+ok(H.cleanPlace({ name: 'X', lat: 'junk', lon: 0 }) === null && H.cleanPlace(null) === null, 'junk place rejected');
+const lagos = H.QUICK_PLACES[0], abuja = H.QUICK_PLACES[1], kano = H.QUICK_PLACES[2];
+ok(H.isSamePlace(lagos, { name: 'lagos, nigeria', lat: 0, lon: 0 }), 'same name (any case) is same place');
+ok(H.isSamePlace(lagos, { name: 'Current location', lat: 6.47, lon: 3.41 }), 'GPS fix near Lagos dedupes with Lagos pick');
+ok(!H.isSamePlace(lagos, abuja), 'Lagos is not Abuja');
+ok(!H.isSamePlace(lagos, null), 'null is not same place');
+let saved = H.addSaved([], abuja, 10);
+ok(saved.added && saved.list.length === 1, 'save adds');
+saved = H.addSaved(saved.list, { name: 'Abuja, Nigeria', lat: 9.1, lon: 7.4 }, 10);
+ok(!saved.added && saved.list.length === 1, 're-save does not duplicate');
+saved = H.addSaved(saved.list, lagos, 10);
+ok(saved.added && saved.list[0].name === 'Lagos, Nigeria', 'newest saved first');
+ok(H.addSaved(saved.list, { name: 'Bad', lat: 999, lon: 0 }, 10).list.length === 2, 'invalid place never saved');
+ok(H.removePlace(saved.list, abuja).length === 1, 'remove saved');
+ok(H.cleanList([lagos, lagos, { junk: 1 }, abuja], 10).length === 2, 'stored list cleaned + deduped');
+ok(H.cleanList('not an array', 10).length === 0, 'corrupt stored list is empty, not a crash');
+let rec = H.pushRecent([], lagos, 5);
+rec = H.pushRecent(rec, abuja, 5);
+rec = H.pushRecent(rec, lagos, 5);
+ok(rec.length === 2 && rec[0].name === 'Lagos, Nigeria', 'recents dedupe + most recent first');
+rec = [lagos, abuja, kano, H.QUICK_PLACES[3], H.QUICK_PLACES[4]].reduce((l, p) => H.pushRecent(l, p, 3), []);
+ok(rec.length === 3, 'recents capped');
+const cands = H.compareCandidates([abuja], H.QUICK_PLACES, lagos);
+ok(cands[0].name === 'Abuja, Nigeria' && !cands.some(p => H.isSamePlace(p, lagos)), 'compare candidates: saved first, current excluded');
+ok(H.compareCandidates([abuja, abuja], [abuja], kano).length === 1, 'compare candidates deduped');
+let diff = H.compareDiff(
+  { temp: 31, rainMax: 80, wind: 18, uvMax: 9, high: 33, low: 25 },
+  { temp: 36, rainMax: 20, wind: 10, uvMax: 11, high: 38, low: 24 });
+ok(diff.tempDiff === 5 && diff.warmer === 'b', 'compare temp diff + warmer side');
+ok(diff.rainDiff === -60 && diff.windDiff === -8 && diff.uvDiff === 2, 'compare rain/wind/uv diffs');
+diff = H.compareDiff({ temp: 30, rainMax: null }, { temp: 30, rainMax: 40 });
+ok(diff.tempDiff === 0 && diff.warmer === null && diff.rainDiff === null, 'equal temps: no warmer; null stays null, never guessed');
+
 console.log(`Aeris helper tests passed (${n} assertions)`);

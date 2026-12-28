@@ -117,10 +117,98 @@
     return m ? h + "h " + m + "m" : h + "h";
   }
 
+  /* ---- Places: saved / recent / compare (Day 2) ----
+     A place is { name, lat, lon }. Lists live in the visitor's
+     browser only; nothing here invents weather data. */
+
+  /* Nigeria-first quick picks (city-centre coordinates). */
+  var QUICK_PLACES = [
+    { name: "Lagos, Nigeria", lat: 6.4541, lon: 3.3947 },
+    { name: "Abuja, Nigeria", lat: 9.0765, lon: 7.3986 },
+    { name: "Kano, Nigeria", lat: 12.0022, lon: 8.592 },
+    { name: "Port Harcourt, Nigeria", lat: 4.8156, lon: 7.0498 },
+    { name: "Ibadan, Nigeria", lat: 7.3775, lon: 3.947 },
+    { name: "Enugu, Nigeria", lat: 6.4584, lon: 7.5464 }
+  ];
+
+  function cleanPlace(p) {
+    if (!p || typeof p.name !== "string" || !p.name.trim()) return null;
+    var lat = Number(p.lat), lon = Number(p.lon);
+    if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+    return { name: p.name.trim().slice(0, 80), lat: Math.round(lat * 1e4) / 1e4, lon: Math.round(lon * 1e4) / 1e4 };
+  }
+
+  /* Same place = same name (case-insensitive) or within ~5 km, so a
+     GPS fix in Lagos and the Lagos quick pick do not duplicate. */
+  function isSamePlace(a, b) {
+    var x = cleanPlace(a), y = cleanPlace(b);
+    if (!x || !y) return false;
+    if (x.name.toLowerCase() === y.name.toLowerCase()) return true;
+    return Math.abs(x.lat - y.lat) < 0.05 && Math.abs(x.lon - y.lon) < 0.05;
+  }
+
+  function cleanList(list, cap) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (p) {
+      var c = cleanPlace(p);
+      if (c && !out.some(function (q) { return isSamePlace(q, c); })) out.push(c);
+    });
+    return out.slice(0, cap || 10);
+  }
+
+  /* Add to saved (newest first, capped). Returns {list, added} —
+     added=false when it was already saved, list unchanged. */
+  function addSaved(list, place, cap) {
+    var c = cleanPlace(place);
+    var cur = cleanList(list, cap || 10);
+    if (!c) return { list: cur, added: false };
+    if (cur.some(function (q) { return isSamePlace(q, c); })) return { list: cur, added: false };
+    return { list: [c].concat(cur).slice(0, cap || 10), added: true };
+  }
+
+  function removePlace(list, place) {
+    return cleanList(list, 50).filter(function (q) { return !isSamePlace(q, place); });
+  }
+
+  /* Recents: most recent first, deduped, capped (default 5). */
+  function pushRecent(list, place, cap) {
+    var c = cleanPlace(place);
+    var cur = cleanList(list, cap || 5);
+    if (!c) return cur;
+    return [c].concat(cur.filter(function (q) { return !isSamePlace(q, c); })).slice(0, cap || 5);
+  }
+
+  /* Compare candidates: saved first, then quick picks, minus the
+     place already on screen, deduped. */
+  function compareCandidates(saved, quick, current) {
+    return cleanList([].concat(saved || [], quick || []), 20)
+      .filter(function (q) { return !isSamePlace(q, current); });
+  }
+
+  /* Derived differences between two snapshots {temp, rainMax, wind,
+     uvMax, high, low}. Nulls stay null — never guessed. tempDiff is
+     b minus a in the same unit the caller passes in. */
+  function compareDiff(a, b) {
+    function d(k) {
+      return a && b && a[k] != null && b[k] != null && isFinite(a[k]) && isFinite(b[k]) ? Math.round((b[k] - a[k]) * 10) / 10 : null;
+    }
+    var td = d("temp");
+    return {
+      tempDiff: td, rainDiff: d("rainMax"), windDiff: d("wind"),
+      uvDiff: d("uvMax"), highDiff: d("high"), lowDiff: d("low"),
+      warmer: td == null || td === 0 ? null : td > 0 ? "b" : "a"
+    };
+  }
+
   return {
     DIRS: DIRS, normDeg: normDeg, compass: compass,
     chartPoints: chartPoints, smoothPath: smoothPath, areaPath: areaPath,
     stats: stats, driestWindow: driestWindow,
-    sunArc: sunArc, durationText: durationText
+    sunArc: sunArc, durationText: durationText,
+    QUICK_PLACES: QUICK_PLACES, cleanPlace: cleanPlace,
+    isSamePlace: isSamePlace, cleanList: cleanList,
+    addSaved: addSaved, removePlace: removePlace,
+    pushRecent: pushRecent, compareCandidates: compareCandidates,
+    compareDiff: compareDiff
   };
 });

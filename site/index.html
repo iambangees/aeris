@@ -111,6 +111,38 @@
   .compass .needle-from { stroke:var(--accent); stroke-width:2.6; stroke-linecap:round; }
   .compass .needle-tail { stroke:var(--muted); stroke-width:2; stroke-linecap:round; opacity:.65; }
   .compass .hub { fill:var(--accent); }
+  .places h3 { margin-bottom: 8px; }
+  .place-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px; }
+  .place-row:last-of-type { margin-bottom:2px; }
+  .place-label { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-right:2px; }
+  .place-label .ic { color:var(--accent); }
+  .pchip { display:inline-flex; align-items:center; background:var(--chip); border:1px solid var(--line); border-radius:999px; overflow:hidden; transition:border-color .18s,transform .18s; }
+  .pchip:hover { transform:translateY(-1px); }
+  .pchip.active { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 16%,transparent); }
+  .pchip button { border:0; background:transparent; color:var(--text); font:inherit; font-size:13.5px; font-weight:600; padding:8px 4px 8px 13px; cursor:pointer; min-height:36px; }
+  .pchip button:only-child { padding-right:13px; }
+  .pchip .rm { color:var(--muted); padding:8px 10px 8px 5px; display:inline-flex; align-items:center; }
+  .pchip .rm:hover { color:#ff8a7a; }
+  .places-empty { color:var(--muted); font-size:13.5px; }
+  .places-hint { color:var(--muted); font-size:12.5px; line-height:1.55; margin:8px 2px 0; }
+  .save-btn { margin-left:auto; }
+  .now-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .compare-col { background:var(--chip); border-radius:14px; padding:15px; min-width:0; }
+  .compare-col .cname { font-weight:800; font-size:16px; overflow-wrap:anywhere; }
+  .compare-col .ctime { color:var(--muted); font-size:12.5px; margin-top:1px; }
+  .compare-col .cicon { color:var(--accent); margin:8px 0 2px; }
+  .compare-col .ctemp { font-size:38px; font-weight:800; line-height:1.05; }
+  .compare-col .ccond { font-size:14.5px; margin-top:2px; }
+  .compare-rows { margin-top:12px; border-top:1px solid var(--line); }
+  .compare-rows div { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .compare-rows div:last-child { border-bottom:0; }
+  .compare-rows span { color:var(--muted); display:inline-flex; align-items:center; gap:5px; }
+  .compare-rows span .ic { color:var(--accent); }
+  .compare-rows b { text-align:right; }
+  .compare-diff { color:var(--muted); font-size:13.5px; line-height:1.6; margin:12px 2px 0; }
+  .compare-diff b { color:var(--text); }
+  .compare-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
   .foot { color: var(--muted); font-size: 12.5px; line-height: 1.65; margin-top: 20px; }
   .err { color: #ff8a7a; }
   @media (max-width: 520px) { .now .temp { font-size: 52px; } .day { grid-template-columns: 70px 26px 44px 1fr 74px; font-size: 13.5px; } }
@@ -125,8 +157,8 @@
   .suggest div{min-height:44px}
   .bangees-more a{display:inline-block;padding:10px 8px}
   @media (min-width:700px) and (max-width:1023px){.wrap{max-width:880px;padding:32px 24px 64px}.grid{grid-template-columns:repeat(4,1fr)}}
-  @media (min-width:1024px){.wrap{max-width:1120px;padding:36px 24px 64px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.wrap>header,.wrap>.search,.wrap>.alerts,.wrap>.foot,#nowCard,.wrap>.card:last-of-type{grid-column:1/-1}.wrap>.card{margin-top:0;min-width:0}.search{margin-top:2px}h1{font-size:40px}}
-  @media (max-width:520px){.wrap{padding:18px 12px 44px}.card{padding:16px}header{flex-wrap:wrap}.now .icon{width:64px;height:64px}.sun .k{font-size:10.5px}.day{grid-template-columns:62px 24px 40px minmax(24px,1fr) 68px;gap:6px}}
+  @media (min-width:1024px){.wrap{max-width:1120px;padding:36px 24px 64px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.wrap>header,.wrap>.search,.wrap>.alerts,.wrap>.foot,#nowCard,#placesCard,#compareCard,.wrap>.card:last-of-type{grid-column:1/-1}.wrap>.card{margin-top:0;min-width:0}.search{margin-top:2px}h1{font-size:40px}}
+  @media (max-width:520px){.wrap{padding:18px 12px 44px}.card{padding:16px}header{flex-wrap:wrap}.now .icon{width:64px;height:64px}.sun .k{font-size:10.5px}.day{grid-template-columns:62px 24px 40px minmax(24px,1fr) 68px;gap:6px}.compare-col{padding:11px}.compare-col .ctemp{font-size:30px}.compare-rows div{flex-direction:column;gap:1px}.compare-rows b{text-align:left}}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -152,10 +184,30 @@
     <div class="suggest" id="suggest"></div>
   </div>
 
+  <div class="card places" id="placesCard">
+    <h3><span data-icon="bookmark" data-icon-size="17"></span>Your places</h3>
+    <div class="place-row" id="savedRow"></div>
+    <div class="place-row" id="quickRow"></div>
+    <div class="place-row" id="recentRow"></div>
+    <div class="place-row" id="compareRow"></div>
+    <p class="places-hint">Saved and recent places live in this browser only — no account, nothing uploaded. Quick picks start with Nigerian cities; search above for anywhere on Earth.</p>
+  </div>
+
+  <div class="card" id="compareCard" hidden>
+    <div class="compare-head">
+      <h3 style="margin:0"><span data-icon="compare" data-icon-size="17"></span><span id="compareTitle">Compare places</span></h3>
+      <button class="tbtn" id="btnCompareClose"><span data-icon="close" data-icon-size="15"></span>Close</button>
+    </div>
+    <div id="compareBody" style="margin-top:12px"></div>
+  </div>
+
   <div class="alerts" id="alerts"></div>
 
   <div class="card" id="nowCard">
-    <div class="place" id="placeLine">Loading weather…</div>
+    <div class="now-head">
+      <div class="place" id="placeLine">Loading weather…</div>
+      <button class="tbtn save-btn" id="btnSavePlace" aria-pressed="false"></button>
+    </div>
     <div class="now" style="margin-top:10px">
       <div class="icon" id="nowIcon"></div>
       <div>
@@ -207,7 +259,7 @@
     <div id="days"></div>
   </div>
 
-  <p class="foot" id="footNote">Data: Open-Meteo (free, multi-model weather data), refreshed live for the place shown; times are that place's local time. Advisories above are generated from the forecast itself — they are <b>not</b> official warnings; for official alerts, check your national weather service (Nigeria: NiMet). The chart, sun arc and compass are drawn from the same Open-Meteo fields; summaries like the driest stretch are derived from those values, not separate forecasts. Built by Bangees.</p>
+  <p class="foot" id="footNote">Data: Open-Meteo (free, multi-model weather data), refreshed live for the place shown; times are that place's local time. Advisories above are generated from the forecast itself — they are <b>not</b> official warnings; for official alerts, check your national weather service (Nigeria: NiMet). The chart, sun arc and compass are drawn from the same Open-Meteo fields; summaries like the driest stretch and the compare differences are derived from those values, not separate forecasts. Saved places are stored only in this browser. Built by Bangees.</p>
 </div>
 
 <script src="icons.js"></script>
@@ -219,7 +271,7 @@ const store = { get theme() { return localStorage.getItem("aeris-theme"); }, set
                 get units() { return localStorage.getItem("aeris-units") || "c"; }, set units(v) { localStorage.setItem("aeris-units", v); } };
 document.documentElement.dataset.theme = store.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 $("btnTheme").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; store.theme = t; };
-$("btnUnits").onclick = () => { store.units = store.units === "c" ? "f" : "c"; $("btnUnits").textContent = store.units === "c" ? "°C" : "°F"; if (lastData) render(lastData); };
+$("btnUnits").onclick = () => { store.units = store.units === "c" ? "f" : "c"; $("btnUnits").textContent = store.units === "c" ? "°C" : "°F"; if (lastData) render(lastData); if (compareData) renderCompare(); };
 $("btnUnits").textContent = store.units === "c" ? "°C" : "°F";
 
 const T = (c) => store.units === "c" ? Math.round(c) + "°" : Math.round(c * 9 / 5 + 32) + "°";
@@ -248,30 +300,181 @@ const CODES = {
 };
 function icon(kind, night) { return AerisIcons.weather(kind, night, 30); }
 const uvWord = (uv) => uv < 3 ? "Low — no protection needed" : uv < 6 ? "Moderate — shade at midday" : uv < 8 ? "High — sunscreen advised" : uv < 11 ? "Very high — protect skin & eyes" : "Extreme — avoid midday sun";
-const esc = (s) => s.replace(/</g, "&lt;");
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 let lastData = null, placeName = "Lagos, Nigeria";
+let currentPlace = H.QUICK_PLACES[0];
+let comparePlace = null, compareData = null;
 
-async function load(lat, lon, name) {
-  placeName = name;
-  $("placeLine").innerHTML = `<b>${esc(name)}</b> · loading…`;
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+/* Saved / recent places — this browser only (localStorage). */
+const readList = (key, cap) => { try { return H.cleanList(JSON.parse(localStorage.getItem(key) || "[]"), cap); } catch (e) { return []; } };
+let savedPlaces = readList("aeris-saved", 10);
+let recentPlaces = readList("aeris-recents", 5);
+const persistPlaces = () => {
+  localStorage.setItem("aeris-saved", JSON.stringify(savedPlaces));
+  localStorage.setItem("aeris-recents", JSON.stringify(recentPlaces));
+  localStorage.setItem("aeris-place", JSON.stringify(currentPlace));
+};
+const shortName = (name) => name.split(",")[0];
+
+function placeChip(place, opts) {
+  const active = H.isSamePlace(place, currentPlace);
+  return `<span class="pchip${active ? " active" : ""}"><button type="button" data-place="${esc(JSON.stringify(place))}" aria-pressed="${active}" title="${esc(place.name)}">${esc(shortName(place.name))}</button>` +
+    (opts && opts.removable ? `<button type="button" class="rm" data-remove="${esc(JSON.stringify(place))}" aria-label="Remove ${esc(place.name)} from saved places">${AerisIcons.icon("close", 14)}</button>` : "") +
+    `</span>`;
+}
+
+function renderPlaces() {
+  $("savedRow").innerHTML = `<span class="place-label">${AerisIcons.icon("star", 14)}Saved</span>` +
+    (savedPlaces.length ? savedPlaces.map(p => placeChip(p, { removable: true })).join("")
+      : `<span class="places-empty">None yet — tap “Save place” on the weather below.</span>`);
+  $("quickRow").innerHTML = `<span class="place-label">${AerisIcons.icon("location", 14)}Quick picks</span>` +
+    H.QUICK_PLACES.map(p => placeChip(p)).join("");
+  $("recentRow").innerHTML = recentPlaces.length
+    ? `<span class="place-label">${AerisIcons.icon("history", 14)}Recent</span>` + recentPlaces.map(p => placeChip(p)).join("")
+    : "";
+  $("recentRow").style.display = recentPlaces.length ? "" : "none";
+  const cands = H.compareCandidates(savedPlaces, H.QUICK_PLACES, currentPlace);
+  $("compareRow").innerHTML = `<span class="place-label">${AerisIcons.icon("compare", 14)}Compare with</span>` +
+    cands.map(p => {
+      const active = comparePlace && H.isSamePlace(p, comparePlace);
+      return `<span class="pchip${active ? " active" : ""}"><button type="button" data-compare="${esc(JSON.stringify(p))}" aria-pressed="${!!active}" title="Compare ${esc(shortName(currentPlace.name))} with ${esc(p.name)}">${esc(shortName(p.name))}</button></span>`;
+    }).join("");
+  const isSaved = savedPlaces.some(p => H.isSamePlace(p, currentPlace));
+  $("btnSavePlace").innerHTML = AerisIcons.icon(isSaved ? "bookmarkSaved" : "bookmark", 16) + (isSaved ? "Saved" : "Save place");
+  $("btnSavePlace").setAttribute("aria-pressed", String(isSaved));
+  $("btnSavePlace").title = isSaved ? `Remove ${currentPlace.name} from saved places` : `Save ${currentPlace.name} on this device`;
+  document.querySelectorAll("[data-place]").forEach(b => b.onclick = () => load(JSON.parse(b.dataset.place), { remember: true }));
+  document.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => {
+    savedPlaces = H.removePlace(savedPlaces, JSON.parse(b.dataset.remove));
+    persistPlaces(); renderPlaces();
+  });
+  document.querySelectorAll("[data-compare]").forEach(b => b.onclick = () => startCompare(JSON.parse(b.dataset.compare)));
+}
+
+$("btnSavePlace").onclick = () => {
+  if (savedPlaces.some(p => H.isSamePlace(p, currentPlace))) savedPlaces = H.removePlace(savedPlaces, currentPlace);
+  else savedPlaces = H.addSaved(savedPlaces, currentPlace, 10).list;
+  persistPlaces(); renderPlaces();
+};
+
+function forecastUrl(place) {
+  return `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
     `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m` +
     `&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day` +
     `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,wind_gusts_10m_max` +
     `&timezone=auto&forecast_days=7`;
+}
+
+async function load(place, opts) {
+  const p = H.cleanPlace(place) || H.QUICK_PLACES[0];
+  currentPlace = p; placeName = p.name;
+  if (opts && opts.remember) recentPlaces = H.pushRecent(recentPlaces, p, 5);
+  persistPlaces(); renderPlaces();
+  if (comparePlace && H.isSamePlace(comparePlace, p)) { comparePlace = null; compareData = null; $("compareCard").hidden = true; renderPlaces(); }
+  else if (comparePlace && lastData) renderCompare();
+  $("placeLine").innerHTML = `<b>${esc(p.name)}</b> · loading…`;
   try {
-    const r = await fetch(url);
+    const r = await fetch(forecastUrl(p));
     const d = await r.json();
     if (d.error) throw new Error(d.reason || "API error");
     lastData = d;
-    localStorage.setItem("aeris-cache", JSON.stringify({ d, name, at: Date.now() }));
+    localStorage.setItem("aeris-cache", JSON.stringify({ d, name: p.name, place: p, at: Date.now() }));
     render(d);
+    if (comparePlace) renderCompare();
   } catch (e) {
     const cache = localStorage.getItem("aeris-cache");
-    if (cache) { const c = JSON.parse(cache); lastData = c.d; placeName = c.name; render(c.d); $("placeLine").innerHTML += ` · <span class="err">live update failed — showing the last good data from ${new Date(c.at).toLocaleTimeString()}</span>`; }
-    else $("placeLine").innerHTML = `<b>${esc(name)}</b> · <span class="err">couldn't load weather right now — the data service may be busy. Reload to retry.</span>`;
+    if (cache) {
+      const c = JSON.parse(cache); lastData = c.d;
+      if (c.place) { currentPlace = H.cleanPlace(c.place) || currentPlace; placeName = currentPlace.name; persistPlaces(); renderPlaces(); }
+      else placeName = c.name;
+      render(c.d);
+      $("placeLine").innerHTML += ` · <span class="err">live update failed — showing the last good data from ${new Date(c.at).toLocaleTimeString()}</span>`;
+    }
+    else $("placeLine").innerHTML = `<b>${esc(p.name)}</b> · <span class="err">couldn't load weather right now — the data service may be busy. Reload to retry.</span>`;
   }
+}
+
+/* ---- Compare two places (same Open-Meteo fields, diffs derived) ---- */
+function snapshot(place, d) {
+  const c = d.current, daily = d.daily;
+  const [label, kind] = CODES[c.weather_code] || ["—", "cloudy"];
+  return {
+    place, label, kind, night: c.is_day === 0, time: c.time,
+    temp: c.temperature_2m, feels: c.apparent_temperature,
+    high: daily.temperature_2m_max[0], low: daily.temperature_2m_min[0],
+    rainMax: daily.precipitation_probability_max[0], humidity: c.relative_humidity_2m,
+    wind: c.wind_speed_10m, windDir: c.wind_direction_10m, gusts: c.wind_gusts_10m,
+    uvMax: daily.uv_index_max[0], sunrise: daily.sunrise[0], sunset: daily.sunset[0]
+  };
+}
+
+async function startCompare(place) {
+  const p = H.cleanPlace(place);
+  if (!p || H.isSamePlace(p, currentPlace)) return;
+  comparePlace = p; compareData = null;
+  $("compareCard").hidden = false;
+  $("compareTitle").textContent = `${shortName(currentPlace.name)} vs ${shortName(p.name)}`;
+  $("compareBody").innerHTML = `<div class="chart-empty">Loading ${esc(p.name)}…</div>`;
+  renderPlaces();
+  try {
+    const r = await fetch(forecastUrl(p));
+    const d = await r.json();
+    if (d.error) throw new Error(d.reason || "API error");
+    if (!comparePlace || !H.isSamePlace(comparePlace, p)) return; // superseded
+    compareData = d;
+    renderCompare();
+  } catch (e) {
+    if (!comparePlace || !H.isSamePlace(comparePlace, p)) return;
+    $("compareBody").innerHTML = `<div class="chart-empty"><span class="err">Couldn't load ${esc(p.name)} right now — the data service may be busy.</span><br><button class="tbtn" id="btnCompareRetry" style="margin-top:10px">Try again</button></div>`;
+    $("btnCompareRetry").onclick = () => startCompare(p);
+  }
+}
+
+$("btnCompareClose").onclick = () => {
+  comparePlace = null; compareData = null;
+  $("compareCard").hidden = true;
+  renderPlaces();
+};
+
+function compareCol(s) {
+  const fmtT = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const row = (ic, k, v) => `<div><span>${AerisIcons.icon(ic, 14)}${k}</span><b>${v}</b></div>`;
+  return `<div class="compare-col">
+    <div class="cname">${esc(s.place.name)}</div>
+    <div class="ctime">${new Date(s.time).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })} local</div>
+    <div class="cicon">${icon(s.kind, s.night)}</div>
+    <div class="ctemp">${T(s.temp)}</div>
+    <div class="ccond">${esc(s.label)} · feels like ${T(s.feels)}</div>
+    <div class="compare-rows">
+      ${row("thermometer", "Today high / low", `${T(s.high)} / ${T(s.low)}`)}
+      ${row("droplet", "Rain chance today", s.rainMax == null ? "—" : s.rainMax + "% max")}
+      ${row("humidity", "Humidity", s.humidity + "%")}
+      ${row("wind", "Wind", `${WIND(s.wind)} from ${dirName(s.windDir)}`)}
+      ${row("uv", "UV today", s.uvMax == null ? "—" : "max " + s.uvMax.toFixed(0))}
+      ${row("sunrise", "Sunrise / sunset", `${fmtT(s.sunrise)} / ${fmtT(s.sunset)}`)}
+    </div>
+  </div>`;
+}
+
+function renderCompare() {
+  if (!comparePlace || !compareData || !lastData) return;
+  const a = snapshot(currentPlace, lastData), b = snapshot(comparePlace, compareData);
+  $("compareTitle").textContent = `${shortName(a.place.name)} vs ${shortName(b.place.name)}`;
+  const diff = H.compareDiff(a, b);
+  const tDiff = v => store.units === "c" ? Math.abs(Math.round(v)) + "°" : Math.abs(Math.round(v * 9 / 5)) + "°";
+  const parts = [];
+  if (diff.tempDiff != null && Math.round(diff.tempDiff) !== 0)
+    parts.push(`<b>${esc(shortName(diff.warmer === "b" ? b.place.name : a.place.name))}</b> is ${tDiff(diff.tempDiff)} warmer right now`);
+  if (diff.rainDiff != null && diff.rainDiff !== 0)
+    parts.push(`rain chance today is ${Math.abs(diff.rainDiff)} points ${diff.rainDiff > 0 ? "higher" : "lower"} in <b>${esc(shortName(b.place.name))}</b>`);
+  if (diff.windDiff != null && Math.round(diff.windDiff) !== 0)
+    parts.push(`wind is ${WIND(Math.abs(diff.windDiff))} ${diff.windDiff > 0 ? "stronger" : "calmer"} in <b>${esc(shortName(b.place.name))}</b>`);
+  if (diff.uvDiff != null && Math.round(diff.uvDiff) !== 0)
+    parts.push(`today's UV max is ${Math.abs(Math.round(diff.uvDiff))} ${diff.uvDiff > 0 ? "higher" : "lower"} in <b>${esc(shortName(b.place.name))}</b>`);
+  $("compareBody").innerHTML =
+    `<div class="compare-grid">${compareCol(a)}${compareCol(b)}</div>` +
+    `<p class="compare-diff">${parts.length ? parts.join(" · ") + ". " : "Conditions are closely matched right now. "}Differences are derived from the two Open-Meteo forecasts above, each in its own local time.</p>`;
 }
 
 const hourLabel = (t, withDay) => new Date(t).toLocaleString([], withDay ? { weekday: "short", hour: "numeric" } : { hour: "numeric" });
@@ -454,7 +657,7 @@ $("q").addEventListener("input", () => {
       $("suggest").querySelectorAll("div").forEach(el => el.onclick = () => {
         const x = d.results[+el.dataset.i];
         $("suggest").style.display = "none"; $("q").value = x.name;
-        load(x.latitude, x.longitude, [x.name, x.country].filter(Boolean).join(", "));
+        load({ name: [x.name, x.country].filter(Boolean).join(", "), lat: x.latitude, lon: x.longitude }, { remember: true });
       });
     } catch (e) { $("suggest").style.display = "none"; }
   }, 300);
@@ -471,11 +674,14 @@ $("btnLoc").onclick = () => {
       const d = await r.json();
       name = [d.city || d.locality, d.countryName].filter(Boolean).join(", ") || name;
     } catch (e) { /* keep generic name */ }
-    load(latitude, longitude, name);
+    load({ name, lat: latitude, lon: longitude }, { remember: true });
   }, () => { $("placeLine").innerHTML = '<span class="err">Location permission was not given — search for a city instead.</span>'; });
 };
 
-load(6.4541, 3.3947, "Lagos, Nigeria");
+/* First visit defaults to Lagos; after that, reopen where you left off. */
+let startPlace = H.QUICK_PLACES[0];
+try { startPlace = H.cleanPlace(JSON.parse(localStorage.getItem("aeris-place") || "null")) || startPlace; } catch (e) { /* keep Lagos */ }
+load(startPlace);
 </script>
 
 <footer class="bangees-more" style="margin-top:44px;background:#081226;color:#e8eefc;padding:22px 16px 26px;text-align:center;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><nav style="font-size:15px;line-height:2;"><a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;">More projects by Bangees</a></nav></footer>

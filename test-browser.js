@@ -5,8 +5,8 @@ const server=http.createServer((req,res)=>{let p=decodeURIComponent(req.url.spli
 (async()=>{await new Promise(r=>server.listen(0,r));const port=server.address().port;
 const browser=await puppeteer.launch({args:['--no-sandbox']});const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.setRequestInterception(true);page.on('request',req=>{const u=req.url();
- if(u.includes('api.open-meteo.com')){const now=new Date();now.setMinutes(0,0,0);const iso=d=>d.toISOString().slice(0,16);const hours=Array.from({length:48},(_,i)=>{const d=new Date(now);d.setHours(d.getHours()+i);return d});const days=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()+i);return d});
-  return req.respond({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({current:{time:iso(now),temperature_2m:31,relative_humidity_2m:74,apparent_temperature:36,is_day:1,precipitation:0,weather_code:95,wind_speed_10m:18,wind_direction_10m:220,wind_gusts_10m:55},hourly:{time:hours.map(iso),temperature_2m:hours.map((_,i)=>29+i%5),precipitation_probability:hours.map((_,i)=>20+i%60),precipitation:hours.map((_,i)=>(i%5)*0.4),weather_code:hours.map((_,i)=>[0,2,61,95][i%4]),uv_index:hours.map(()=>7),is_day:hours.map(()=>1)},daily:{time:days.map(d=>d.toISOString().slice(0,10)),weather_code:[95,61,2,0,3,71,45],temperature_2m_max:[33,32,34,35,31,30,29],temperature_2m_min:[25,24,25,26,24,23,22],sunrise:days.map(d=>d.toISOString().slice(0,10)+'T06:20'),sunset:days.map(d=>d.toISOString().slice(0,10)+'T18:45'),uv_index_max:[9,8,7,10,6,5,4],precipitation_probability_max:[80,70,30,10,40,20,15],wind_gusts_10m_max:[55,40,30,25,35,20,18]}})})}
+ if(u.includes('api.open-meteo.com')){const hot=parseFloat(new URL(u).searchParams.get('latitude'))>8;const now=new Date();now.setMinutes(0,0,0);const iso=d=>d.toISOString().slice(0,16);const hours=Array.from({length:48},(_,i)=>{const d=new Date(now);d.setHours(d.getHours()+i);return d});const days=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()+i);return d});
+  return req.respond({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({current:{time:iso(now),temperature_2m:hot?36:31,relative_humidity_2m:hot?38:74,apparent_temperature:hot?38:36,is_day:1,precipitation:0,weather_code:hot?0:95,wind_speed_10m:hot?10:18,wind_direction_10m:220,wind_gusts_10m:55},hourly:{time:hours.map(iso),temperature_2m:hours.map((_,i)=>29+i%5),precipitation_probability:hours.map((_,i)=>20+i%60),precipitation:hours.map((_,i)=>(i%5)*0.4),weather_code:hours.map((_,i)=>[0,2,61,95][i%4]),uv_index:hours.map(()=>7),is_day:hours.map(()=>1)},daily:{time:days.map(d=>d.toISOString().slice(0,10)),weather_code:[95,61,2,0,3,71,45],temperature_2m_max:hot?[38,37,38,39,36,35,34]:[33,32,34,35,31,30,29],temperature_2m_min:[25,24,25,26,24,23,22],sunrise:days.map(d=>d.toISOString().slice(0,10)+'T06:20'),sunset:days.map(d=>d.toISOString().slice(0,10)+'T18:45'),uv_index_max:hot?[11,10,9,11,8,7,6]:[9,8,7,10,6,5,4],precipitation_probability_max:hot?[20,10,5,0,10,5,5]:[80,70,30,10,40,20,15],wind_gusts_10m_max:[55,40,30,25,35,20,18]}})})}
  req.continue()});
 await page.setViewport({width:1280,height:900});await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'networkidle0'});
 await page.waitForSelector('#hours .hour svg');
@@ -32,6 +32,31 @@ await page.click('[data-range="48"]');await new Promise(r=>setTimeout(r,200));
 d=await page.evaluate(()=>({hours:document.querySelectorAll('#hours .hour').length,title:document.getElementById('hoursTitle').textContent,stored:localStorage.getItem('aeris-chart-range')}));
 assert(d.hours===48&&d.title==='Next 48 hours'&&d.stored==='48','48h range: '+JSON.stringify(d));
 await page.click('[data-metric="rain"]');await page.click('[data-range="24"]');await new Promise(r=>setTimeout(r,250));
+
+// places Day 2: quick picks, save, recents, compare, persistence
+let pl=await page.evaluate(()=>({quick:document.querySelectorAll('#quickRow [data-place]').length,saved:document.getElementById('savedRow').textContent,compare:document.querySelectorAll('#compareRow [data-compare]').length,saveBtn:document.getElementById('btnSavePlace').textContent}));
+assert(pl.quick===6&&/None yet/.test(pl.saved)&&pl.compare===5&&/Save place/.test(pl.saveBtn),'places initial: '+JSON.stringify(pl));
+await page.evaluate(()=>{[...document.querySelectorAll('#quickRow [data-place]')].find(b=>b.textContent==='Abuja').click()});
+await page.waitForFunction(()=>document.getElementById('placeLine').textContent.includes('Abuja')&&document.getElementById('nowTemp').textContent==='36°');
+pl=await page.evaluate(()=>({recent:document.getElementById('recentRow').textContent,stored:JSON.parse(localStorage.getItem('aeris-place')).name}));
+assert(/Recent/.test(pl.recent)&&/Abuja/.test(pl.recent)&&pl.stored==='Abuja, Nigeria','recent + last place stored: '+JSON.stringify(pl));
+await page.click('#btnSavePlace');await new Promise(r=>setTimeout(r,150));
+pl=await page.evaluate(()=>({saved:document.getElementById('savedRow').textContent,btn:document.getElementById('btnSavePlace').textContent,pressed:document.getElementById('btnSavePlace').getAttribute('aria-pressed')}));
+assert(/Abuja/.test(pl.saved)&&pl.btn==='Saved'&&pl.pressed==='true','save current place: '+JSON.stringify(pl));
+await page.evaluate(()=>{[...document.querySelectorAll('#compareRow [data-compare]')].find(b=>b.textContent==='Lagos').click()});
+await page.waitForFunction(()=>!document.getElementById('compareCard').hidden&&document.querySelectorAll('.compare-col').length===2);
+pl=await page.evaluate(()=>({title:document.getElementById('compareTitle').textContent,body:document.getElementById('compareBody').textContent,cols:[...document.querySelectorAll('.compare-col .ctemp')].map(e=>e.textContent)}));
+assert(pl.title==='Abuja vs Lagos'&&pl.cols.join()=== '36°,31°','compare cols: '+JSON.stringify(pl));
+assert(/Abuja.*5° warmer/.test(pl.body)&&/rain chance today is 60 points higher in Lagos/.test(pl.body)&&/derived from the two Open-Meteo forecasts/.test(pl.body),'compare derived diffs: '+pl.body);
+await new Promise(r=>setTimeout(r,650));await page.screenshot({path:path.join(__dirname,'places-screenshot.png'),clip:await page.evaluate(()=>{const a=document.getElementById('placesCard').getBoundingClientRect();const b=document.getElementById('compareCard').getBoundingClientRect();return{x:0,y:Math.min(a.top,b.top)+scrollY-8,width:innerWidth,height:Math.max(a.bottom,b.bottom)-Math.min(a.top,b.top)+16}})});
+await page.click('#btnCompareClose');await new Promise(r=>setTimeout(r,120));
+pl=await page.evaluate(()=>document.getElementById('compareCard').hidden);assert(pl===true,'compare closes');
+await page.reload({waitUntil:'networkidle0'});await page.waitForSelector('#hours .hour svg');
+pl=await page.evaluate(()=>({place:document.getElementById('placeLine').textContent,saved:document.getElementById('savedRow').textContent,btn:document.getElementById('btnSavePlace').textContent}));
+assert(/Abuja/.test(pl.place)&&/Abuja/.test(pl.saved)&&pl.btn==='Saved','reload reopens last place with saved intact: '+JSON.stringify(pl));
+await page.evaluate(()=>document.querySelector('#savedRow [data-remove]').click());await new Promise(r=>setTimeout(r,150));
+pl=await page.evaluate(()=>({saved:document.getElementById('savedRow').textContent,btn:document.getElementById('btnSavePlace').textContent}));
+assert(/None yet/.test(pl.saved)&&pl.btn==='Save place','remove saved: '+JSON.stringify(pl));
 await page.screenshot({path:path.join(__dirname,'test-screenshot-desktop.png'),fullPage:true});
 const clip=await page.evaluate(()=>{const a=document.getElementById('chartBox').closest('.card').getBoundingClientRect();const b=document.getElementById('sunArcBox').closest('.card').getBoundingClientRect();return{x:0,y:Math.min(a.top,b.top)+scrollY-8,width:innerWidth,height:Math.max(a.bottom,b.bottom)-Math.min(a.top,b.top)+16}});
 await page.screenshot({path:path.join(__dirname,'depth-screenshot.png'),clip});
