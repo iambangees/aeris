@@ -33,7 +33,13 @@
     arrow: '<path d="M4 12h15M14 6l6 6-6 6"/>',
     check: '<path d="m4.5 12.5 5 5L19.5 6.5"/>',
     chart: '<path d="M3.5 3.5v17h17"/><path d="m6.5 15.5 4-5 3.5 3 5-6.5"/><circle cx="10.5" cy="10.5" r="1.2"' + F + '/><circle cx="19" cy="7" r="1.2"' + F + '/>',
-    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/><circle cx="12" cy="12" r="1.1"' + F + '/>'
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/><circle cx="12" cy="12" r="1.1"' + F + '/>',
+    bookmark: '<path d="M6.5 3.5h11V21L12 16.8 6.5 21Z"/>',
+    bookmarkSaved: '<path d="M6.5 3.5h11V21L12 16.8 6.5 21Z"' + F + '/>',
+    star: '<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8Z"/>',
+    close: '<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>',
+    compare: '<rect x="3" y="4.5" width="7.5" height="15" rx="2"/><rect x="13.5" y="4.5" width="7.5" height="15" rx="2"/><path d="M6.8 9h.01M17.2 9h.01" stroke-width="2.4"/>',
+    history: '<path d="M4.5 5.5A9 9 0 1 1 3.6 13"/><path d="M3.5 4.5v4h4"/><path d="M12 8v4.5l3 1.8"/>'
   };
   function icon(name, size) {
     var body = ICONS[name] || ICONS.cloud;
