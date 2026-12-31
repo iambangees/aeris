@@ -39,6 +39,10 @@
     star: '<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8Z"/>',
     close: '<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>',
     compare: '<rect x="3" y="4.5" width="7.5" height="15" rx="2"/><rect x="13.5" y="4.5" width="7.5" height="15" rx="2"/><path d="M6.8 9h.01M17.2 9h.01" stroke-width="2.4"/>',
+    shield: '<path d="M12 3 5 5.6v5.2c0 4.6 3 8 7 9.7 4-1.7 7-5.1 7-9.7V5.6Z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/>',
+    umbrella: '<path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5H3.5A8.5 8.5 0 0 1 12 3.5Z"/><path d="M12 12v6.2a2.8 2.8 0 0 0 5.6 0"/><path d="M12 3.5V2"/>',
+    tune: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01" stroke-width="2.3"/>',
     history: '<path d="M4.5 5.5A9 9 0 1 1 3.6 13"/><path d="M3.5 4.5v4h4"/><path d="M12 8v4.5l3 1.8"/>'
   };
   function icon(name, size) {
