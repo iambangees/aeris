@@ -6,12 +6,34 @@ const server=http.createServer((req,res)=>{let p=decodeURIComponent(req.url.spli
 const browser=await puppeteer.launch({args:['--no-sandbox']});const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.setRequestInterception(true);page.on('request',req=>{const u=req.url();
  if(u.includes('api.open-meteo.com')){const hot=parseFloat(new URL(u).searchParams.get('latitude'))>8;const now=new Date();now.setMinutes(0,0,0);const iso=d=>d.toISOString().slice(0,16);const hours=Array.from({length:48},(_,i)=>{const d=new Date(now);d.setHours(d.getHours()+i);return d});const days=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()+i);return d});
-  return req.respond({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({current:{time:iso(now),temperature_2m:hot?36:31,relative_humidity_2m:hot?38:74,apparent_temperature:hot?38:36,is_day:1,precipitation:0,weather_code:hot?0:95,wind_speed_10m:hot?10:18,wind_direction_10m:220,wind_gusts_10m:55},hourly:{time:hours.map(iso),temperature_2m:hours.map((_,i)=>29+i%5),precipitation_probability:hours.map((_,i)=>20+i%60),precipitation:hours.map((_,i)=>(i%5)*0.4),weather_code:hours.map((_,i)=>[0,2,61,95][i%4]),uv_index:hours.map(()=>7),is_day:hours.map(()=>1)},daily:{time:days.map(d=>d.toISOString().slice(0,10)),weather_code:[95,61,2,0,3,71,45],temperature_2m_max:hot?[38,37,38,39,36,35,34]:[33,32,34,35,31,30,29],temperature_2m_min:[25,24,25,26,24,23,22],sunrise:days.map(d=>d.toISOString().slice(0,10)+'T06:20'),sunset:days.map(d=>d.toISOString().slice(0,10)+'T18:45'),uv_index_max:hot?[11,10,9,11,8,7,6]:[9,8,7,10,6,5,4],precipitation_probability_max:hot?[20,10,5,0,10,5,5]:[80,70,30,10,40,20,15],wind_gusts_10m_max:[55,40,30,25,35,20,18]}})})}
+  return req.respond({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({current:{time:iso(now),temperature_2m:hot?36:31,relative_humidity_2m:hot?38:74,apparent_temperature:hot?38:36,is_day:1,precipitation:0,weather_code:hot?0:95,wind_speed_10m:hot?10:18,wind_direction_10m:220,wind_gusts_10m:55},hourly:{time:hours.map(iso),temperature_2m:hours.map((_,i)=>29+i%5),precipitation_probability:hours.map((_,i)=>20+i%60),precipitation:hours.map((_,i)=>(i%5)*0.4),weather_code:hours.map((_,i)=>[0,2,61,95][i%4]),uv_index:hours.map(()=>7),is_day:hours.map(()=>1)},daily:{time:days.map(d=>d.toISOString().slice(0,10)),weather_code:hot?[0,2,0,0,3,0,2]:[95,61,2,0,3,71,45],apparent_temperature_max:hot?[42,41,42,43,40,39,38]:[39,38,39,40,37,36,35],precipitation_sum:hot?[0,0,0,0,0.2,0,0]:[14.2,9.5,2,0,4,1,0.5],temperature_2m_max:hot?[38,37,38,39,36,35,34]:[33,32,34,35,31,30,29],temperature_2m_min:[25,24,25,26,24,23,22],sunrise:days.map(d=>d.toISOString().slice(0,10)+'T06:20'),sunset:days.map(d=>d.toISOString().slice(0,10)+'T18:45'),uv_index_max:hot?[11,10,9,11,8,7,6]:[9,8,7,10,6,5,4],precipitation_probability_max:hot?[20,10,5,0,10,5,5]:[80,70,30,10,40,20,15],wind_gusts_10m_max:[55,40,30,25,35,20,18]}})})}
  req.continue()});
 await page.setViewport({width:1280,height:900});await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'networkidle0'});
 await page.waitForSelector('#hours .hour svg');
 let m=await page.evaluate(()=>({svgs:document.querySelectorAll('svg.ic').length,text:document.body.innerText,overflow:document.documentElement.scrollWidth-innerWidth,alerts:document.querySelectorAll('.alert svg').length}));
-assert(m.svgs>=45,'svg count '+m.svgs);assert(m.alerts>=3);assert(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(m.text),'emoji in DOM');assert(m.overflow<=1,'desktop overflow '+m.overflow);
+assert(m.svgs>=45,'svg count '+m.svgs);assert(m.alerts>=3);
+// guidance Day 3: derived labelling, why-lines, sensitivity presets, workings table
+let gd=await page.evaluate(()=>({card:document.getElementById('guidanceCard').textContent,alerts:document.querySelectorAll('#guidanceBody .alert').length,pressed:document.querySelector('[data-preset="standard"]').getAttribute('aria-pressed')}));
+assert(/Derived from forecast/.test(gd.card)&&/not official warnings/.test(gd.card)&&/NiMet/.test(gd.card),'derived labelling: '+gd.card.slice(0,200));
+assert(gd.alerts===4&&gd.pressed==='true','standard shows storm/rain/uv/wind, heat below: '+gd.alerts);
+assert(/Rain very likely today/.test(gd.card)&&!/Heavy rain likely/.test(gd.card),'rain chance not mislabelled heavy');
+assert(/80% chance today/.test(gd.card)&&/shows at 70%\+ chance on Standard/.test(gd.card)&&/model-estimated total/.test(gd.card),'why-line with value vs threshold: '+gd.card.slice(0,400));
+assert(/How this guidance is decided/.test(gd.card)&&/Heat \(feels-like\)/.test(gd.card)&&/Below/.test(gd.card),'workings table lists all checks incl. below-threshold heat');
+await page.evaluate(()=>document.getElementById('guidanceHow').open=true);
+await new Promise(r=>setTimeout(r,650));await page.screenshot({path:path.join(__dirname,'guidance-screenshot.png'),clip:await page.evaluate(()=>{const a=document.getElementById('guidanceCard').getBoundingClientRect();return{x:0,y:a.top+scrollY-8,width:innerWidth,height:a.height+16}})});
+await page.click('[data-preset="careful"]');await new Promise(r=>setTimeout(r,200));
+gd=await page.evaluate(()=>({alerts:document.querySelectorAll('#guidanceBody .alert').length,stored:localStorage.getItem('aeris-guidance-preset'),card:document.getElementById('guidanceCard').textContent}));
+assert(gd.alerts===5&&gd.stored==='careful'&&/Hot day/.test(gd.card),'extra careful adds heat guidance + persists: '+gd.alerts);
+await page.reload({waitUntil:'networkidle0'});await page.waitForSelector('#guidanceBody .alert');
+gd=await page.evaluate(()=>({alerts:document.querySelectorAll('#guidanceBody .alert').length,pressed:document.querySelector('[data-preset="careful"]').getAttribute('aria-pressed')}));
+assert(gd.alerts===5&&gd.pressed==='true','preset survives reload: '+JSON.stringify(gd));
+await page.click('[data-preset="severe"]');await new Promise(r=>setTimeout(r,200));
+gd=await page.evaluate(()=>({alerts:document.querySelectorAll('#guidanceBody .alert').length,card:document.getElementById('guidanceCard').textContent}));
+assert(gd.alerts===1&&/Thunderstorms in today's forecast/.test(gd.card),'only severe keeps thunderstorm only: '+gd.alerts);
+await page.click('[data-preset="standard"]');await new Promise(r=>setTimeout(r,200));
+gd=await page.evaluate(()=>document.querySelectorAll('#guidanceBody .alert').length);
+assert(gd===4,'back to standard: '+gd);
+assert(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(m.text),'emoji in DOM');assert(m.overflow<=1,'desktop overflow '+m.overflow);
 // hourly depth: chart + metric/range controls, sun arc, compass
 let d=await page.evaluate(()=>({chart:!!document.querySelector('#chartBox svg.chart'),summary:document.getElementById('chartSummary').textContent,hours:document.querySelectorAll('#hours .hour').length,arc:document.querySelector('#sunArcBox svg')?.getAttribute('aria-label')||'',compass:document.querySelector('#compassBox svg')?.getAttribute('aria-label')||'',title:document.getElementById('hoursTitle').textContent}));
 assert(d.chart&&/Warmest/.test(d.summary),'temp chart + summary: '+d.summary);

@@ -200,6 +200,56 @@
     };
   }
 
+  /* ---- Derived guidance (Day 3) ----
+     Plain-language notices computed from Open-Meteo forecast fields
+     against Aeris's own thresholds. These are NOT official warnings:
+     callers must label them derived and point to the national
+     weather service for official alerts. Missing fields stay null
+     and never trigger — nothing is invented. */
+  var ADVISORY_PRESETS = {
+    careful:  { label: "Extra careful", rain: 50, uv: 6,  gust: 35, feels: 35,
+                blurb: "Shows guidance earlier — for children, elders, outdoor work or long trips." },
+    standard: { label: "Standard",      rain: 70, uv: 8,  gust: 50, feels: 40,
+                blurb: "Balanced cut-offs for everyday planning." },
+    severe:   { label: "Only severe",   rain: 90, uv: 11, gust: 75, feels: 43,
+                blurb: "Stays quiet unless the forecast is extreme. Thunderstorms always show." }
+  };
+
+  function numOrNull(v) { return v != null && isFinite(v) ? Number(v) : null; }
+
+  /* input: {weatherCode, rainChanceMax, rainSumMm, uvMax,
+     gustMaxKmh, feelsNowC, feelsMaxC} — all Open-Meteo fields.
+     Returns every check (triggered or not) so the UI can show its
+     working, plus the active list and the closest near-miss. */
+  function evaluateAdvisories(input, presetKey) {
+    var key = ADVISORY_PRESETS[presetKey] ? presetKey : "standard";
+    var t = ADVISORY_PRESETS[key];
+    var inp = input || {};
+    var feelsNow = numOrNull(inp.feelsNowC), feelsMax = numOrNull(inp.feelsMaxC);
+    var feels = feelsNow == null ? feelsMax : feelsMax == null ? feelsNow : Math.max(feelsNow, feelsMax);
+    var code = numOrNull(inp.weatherCode);
+    var checks = [
+      { id: "storm", value: code, threshold: null,
+        triggered: code === 95 || code === 96 || code === 99 },
+      { id: "rain", value: numOrNull(inp.rainChanceMax), threshold: t.rain,
+        rainSumMm: numOrNull(inp.rainSumMm) },
+      { id: "uv", value: numOrNull(inp.uvMax), threshold: t.uv },
+      { id: "wind", value: numOrNull(inp.gustMaxKmh), threshold: t.gust },
+      { id: "heat", value: feels, threshold: t.feels,
+        feelsSource: feels == null ? null : (feelsMax != null && feelsMax >= (feelsNow == null ? -Infinity : feelsNow) ? "today" : "now") }
+    ];
+    checks.forEach(function (c) {
+      if (c.id !== "storm") c.triggered = c.value != null && c.value >= c.threshold;
+      c.ratio = c.value != null && c.threshold ? c.value / c.threshold : null;
+    });
+    var active = checks.filter(function (c) { return c.triggered; });
+    var closest = null;
+    checks.forEach(function (c) {
+      if (!c.triggered && c.ratio != null && (!closest || c.ratio > closest.ratio)) closest = c;
+    });
+    return { preset: key, thresholds: t, checks: checks, active: active, closest: closest };
+  }
+
   return {
     DIRS: DIRS, normDeg: normDeg, compass: compass,
     chartPoints: chartPoints, smoothPath: smoothPath, areaPath: areaPath,
@@ -209,6 +259,7 @@
     isSamePlace: isSamePlace, cleanList: cleanList,
     addSaved: addSaved, removePlace: removePlace,
     pushRecent: pushRecent, compareCandidates: compareCandidates,
-    compareDiff: compareDiff
+    compareDiff: compareDiff,
+    ADVISORY_PRESETS: ADVISORY_PRESETS, evaluateAdvisories: evaluateAdvisories
   };
 });

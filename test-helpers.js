@@ -100,4 +100,28 @@ ok(diff.rainDiff === -60 && diff.windDiff === -8 && diff.uvDiff === 2, 'compare 
 diff = H.compareDiff({ temp: 30, rainMax: null }, { temp: 30, rainMax: 40 });
 ok(diff.tempDiff === 0 && diff.warmer === null && diff.rainDiff === null, 'equal temps: no warmer; null stays null, never guessed');
 
+
+// derived guidance (Day 3): thresholds, presets, nulls, near-miss
+const lagosDay = { weatherCode: 95, rainChanceMax: 80, rainSumMm: 14.2, uvMax: 9, gustMaxKmh: 55, feelsNowC: 36, feelsMaxC: 39 };
+let g = H.evaluateAdvisories(lagosDay, 'standard');
+ok(g.active.map(c => c.id).join() === 'storm,rain,uv,wind', 'standard: storm/rain/uv/wind trigger, heat 39 below 40');
+ok(g.closest.id === 'heat' && g.closest.value === 39, 'closest near-miss is heat');
+ok(g.checks.find(c => c.id === 'rain').rainSumMm === 14.2, 'rain sum carried through, labelled estimate in UI');
+g = H.evaluateAdvisories(lagosDay, 'careful');
+ok(g.active.length === 5, 'extra careful lowers thresholds: all five show');
+g = H.evaluateAdvisories(lagosDay, 'severe');
+ok(g.active.map(c => c.id).join() === 'storm', 'only severe: thunderstorm still always shows');
+g = H.evaluateAdvisories({ weatherCode: 2, rainChanceMax: 20, uvMax: 5, gustMaxKmh: 20, feelsNowC: 31, feelsMaxC: 33 }, 'standard');
+ok(g.active.length === 0 && g.closest.id === 'heat', 'calm day: all-clear with closest check named');
+g = H.evaluateAdvisories({ weatherCode: 0, rainChanceMax: null, uvMax: null, gustMaxKmh: null, feelsNowC: null, feelsMaxC: null }, 'careful');
+ok(g.active.length === 0 && g.closest === null && g.checks.every(c => !c.triggered), 'missing fields never trigger, never invented');
+g = H.evaluateAdvisories({ weatherCode: 61, rainChanceMax: 70, uvMax: 8, gustMaxKmh: 50, feelsNowC: 40 }, 'standard');
+ok(g.active.map(c => c.id).join() === 'rain,uv,wind,heat', 'thresholds are inclusive (>=)');
+ok(g.checks.find(c => c.id === 'heat').feelsSource === 'now', 'feels source falls back to now without daily max');
+g = H.evaluateAdvisories({ weatherCode: 0, feelsNowC: 41, feelsMaxC: 38 }, 'standard');
+ok(g.checks.find(c => c.id === 'heat').value === 41 && g.checks.find(c => c.id === 'heat').feelsSource === 'now', 'heat uses the higher of now / today max');
+g = H.evaluateAdvisories(lagosDay, 'bogus-preset');
+ok(g.preset === 'standard', 'unknown preset falls back to standard');
+ok(H.ADVISORY_PRESETS.careful.rain < H.ADVISORY_PRESETS.standard.rain && H.ADVISORY_PRESETS.standard.rain < H.ADVISORY_PRESETS.severe.rain, 'presets ordered careful < standard < severe');
+ok(H.evaluateAdvisories(null, 'standard').active.length === 0, 'null input is safe, all-clear');
 console.log(`Aeris helper tests passed (${n} assertions)`);

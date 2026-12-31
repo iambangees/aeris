@@ -37,7 +37,7 @@
   .now .feels { color: var(--muted); margin-top: 2px; }
   .place { font-size: 15px; color: var(--muted); }
   .place b { color: var(--text); font-size: 17px; }
-  .alerts { display:none; margin-top: 16px; }
+  .alerts { margin-top: 16px; }
   .alert { border:1px solid #e0564b; background: rgba(224,86,75,.14); border-radius: 12px; padding: 11px 14px; font-size: 14.5px; margin-bottom: 8px; line-height: 1.5; }
   .alert.warn { border-color: var(--accent); background: rgba(255,180,84,.12); }
   h3 { margin: 2px 0 12px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
@@ -143,6 +143,30 @@
   .compare-diff { color:var(--muted); font-size:13.5px; line-height:1.6; margin:12px 2px 0; }
   .compare-diff b { color:var(--text); }
   .compare-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .guidance-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .guidance-head h3 { margin:0; }
+  .derived-badge { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--accent2); border:1px solid color-mix(in srgb,var(--accent2) 55%,transparent); border-radius:999px; padding:4px 10px; }
+  .guidance-sub { color:var(--muted); font-size:13px; line-height:1.55; margin:8px 2px 0; }
+  .guidance-sub b { color:var(--text); }
+  .guidance-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0 4px; }
+  .guidance-controls .place-label { margin-right:0; }
+  .guidance-blurb { color:var(--muted); font-size:12.5px; }
+  .alert .why { display:block; color:var(--muted); font-size:12.5px; margin-top:3px; }
+  .all-clear { display:flex; gap:10px; align-items:flex-start; border:1px solid color-mix(in srgb,#3fae7a 55%,transparent); background:rgba(63,174,122,.12); border-radius:12px; padding:11px 14px; font-size:14.5px; line-height:1.5; margin-top:10px; }
+  .all-clear .ic { margin-top:1px; color:#3fae7a; }
+  .how { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+  .how summary { cursor:pointer; font-size:13.5px; font-weight:700; color:var(--muted); display:flex; align-items:center; gap:7px; min-height:36px; }
+  .how summary:hover { color:var(--text); }
+  .how summary .ic { color:var(--accent); }
+  .how-table { width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; }
+  .how-table th { text-align:left; color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; padding:6px 8px 6px 0; }
+  .how-table td { padding:7px 8px 7px 0; border-top:1px solid var(--line); vertical-align:top; }
+  .how-table td:first-child { font-weight:700; white-space:nowrap; }
+  .how-table .ic { color:var(--accent); margin-right:5px; }
+  .status-pill { display:inline-block; font-size:11.5px; font-weight:700; border-radius:999px; padding:2px 9px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .status-pill.on { color:var(--accent); border-color:var(--accent); }
+  .how-note { color:var(--muted); font-size:12.5px; line-height:1.6; margin:10px 2px 0; }
+  @media (max-width:520px){ .how-table td:first-child{white-space:normal} }
   .foot { color: var(--muted); font-size: 12.5px; line-height: 1.65; margin-top: 20px; }
   .err { color: #ff8a7a; }
   @media (max-width: 520px) { .now .temp { font-size: 52px; } .day { grid-template-columns: 70px 26px 44px 1fr 74px; font-size: 13.5px; } }
@@ -157,7 +181,7 @@
   .suggest div{min-height:44px}
   .bangees-more a{display:inline-block;padding:10px 8px}
   @media (min-width:700px) and (max-width:1023px){.wrap{max-width:880px;padding:32px 24px 64px}.grid{grid-template-columns:repeat(4,1fr)}}
-  @media (min-width:1024px){.wrap{max-width:1120px;padding:36px 24px 64px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.wrap>header,.wrap>.search,.wrap>.alerts,.wrap>.foot,#nowCard,#placesCard,#compareCard,.wrap>.card:last-of-type{grid-column:1/-1}.wrap>.card{margin-top:0;min-width:0}.search{margin-top:2px}h1{font-size:40px}}
+  @media (min-width:1024px){.wrap{max-width:1120px;padding:36px 24px 64px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.wrap>header,.wrap>.search,.wrap>.foot,#guidanceCard,#nowCard,#placesCard,#compareCard,.wrap>.card:last-of-type{grid-column:1/-1}.wrap>.card{margin-top:0;min-width:0}.search{margin-top:2px}h1{font-size:40px}}
   @media (max-width:520px){.wrap{padding:18px 12px 44px}.card{padding:16px}header{flex-wrap:wrap}.now .icon{width:64px;height:64px}.sun .k{font-size:10.5px}.day{grid-template-columns:62px 24px 40px minmax(24px,1fr) 68px;gap:6px}.compare-col{padding:11px}.compare-col .ctemp{font-size:30px}.compare-rows div{flex-direction:column;gap:1px}.compare-rows b{text-align:left}}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -201,7 +225,23 @@
     <div id="compareBody" style="margin-top:12px"></div>
   </div>
 
-  <div class="alerts" id="alerts"></div>
+  <div class="card" id="guidanceCard">
+    <div class="guidance-head">
+      <h3><span data-icon="shield" data-icon-size="17"></span>Today's guidance</h3>
+      <span class="derived-badge"><span data-icon="info" data-icon-size="13"></span>Derived from forecast</span>
+    </div>
+    <p class="guidance-sub">Plain-language notices Aeris works out from the Open-Meteo forecast below — <b>not official warnings</b>. For official alerts, check your national weather service (Nigeria: NiMet). Each notice shows the forecast value that triggered it.</p>
+    <div class="guidance-controls">
+      <span class="place-label"><span data-icon="tune" data-icon-size="14"></span>Show guidance</span>
+      <span class="seg" id="guidanceSeg" role="group" aria-label="Guidance sensitivity">
+        <button data-preset="careful" aria-pressed="false">Extra careful</button>
+        <button data-preset="standard" aria-pressed="true">Standard</button>
+        <button data-preset="severe" aria-pressed="false">Only severe</button>
+      </span>
+      <span class="guidance-blurb" id="guidanceBlurb"></span>
+    </div>
+    <div id="guidanceBody"><div class="chart-empty">Loading today's forecast…</div></div>
+  </div>
 
   <div class="card" id="nowCard">
     <div class="now-head">
@@ -259,7 +299,7 @@
     <div id="days"></div>
   </div>
 
-  <p class="foot" id="footNote">Data: Open-Meteo (free, multi-model weather data), refreshed live for the place shown; times are that place's local time. Advisories above are generated from the forecast itself — they are <b>not</b> official warnings; for official alerts, check your national weather service (Nigeria: NiMet). The chart, sun arc and compass are drawn from the same Open-Meteo fields; summaries like the driest stretch and the compare differences are derived from those values, not separate forecasts. Saved places are stored only in this browser. Built by Bangees.</p>
+  <p class="foot" id="footNote">Data: Open-Meteo (free, multi-model weather data), refreshed live for the place shown; times are that place's local time. Today's guidance is derived from the forecast itself against Aeris's own plain-language thresholds (adjustable above, workings shown) — it is <b>not</b> an official warning; for official alerts, check your national weather service (Nigeria: NiMet). The chart, sun arc and compass are drawn from the same Open-Meteo fields; summaries like the driest stretch and the compare differences are derived from those values, not separate forecasts. Saved places are stored only in this browser. Built by Bangees.</p>
 </div>
 
 <script src="icons.js"></script>
@@ -362,7 +402,7 @@ function forecastUrl(place) {
   return `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
     `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m` +
     `&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day` +
-    `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,wind_gusts_10m_max` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max` +
     `&timezone=auto&forecast_days=7`;
 }
 
@@ -578,6 +618,91 @@ function renderCompass(deg) {
     `<circle class="hub" cx="28" cy="28" r="3"/></svg>`;
 }
 
+/* ---- Today's guidance: derived from the forecast, never official ----
+   Thresholds live in helpers.js (ADVISORY_PRESETS); every notice
+   shows the forecast value that triggered it, and the workings
+   table lists all five checks, triggered or not. */
+let guidancePreset = H.ADVISORY_PRESETS[localStorage.getItem("aeris-guidance-preset")] ? localStorage.getItem("aeris-guidance-preset") : "standard";
+function syncGuidanceControls() {
+  document.querySelectorAll("#guidanceSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.preset === guidancePreset)));
+  $("guidanceBlurb").textContent = H.ADVISORY_PRESETS[guidancePreset].blurb;
+}
+document.querySelectorAll("#guidanceSeg button").forEach(b => b.onclick = () => {
+  guidancePreset = b.dataset.preset;
+  localStorage.setItem("aeris-guidance-preset", guidancePreset);
+  syncGuidanceControls();
+  if (lastData) renderGuidance(lastData);
+});
+syncGuidanceControls();
+
+const GUIDANCE_META = {
+  storm: { icon: "storm", name: "Thunderstorm" },
+  rain: { icon: "umbrella", name: "Rain chance" },
+  uv: { icon: "uv", name: "UV index" },
+  wind: { icon: "wind", name: "Wind gusts" },
+  heat: { icon: "thermometer", name: "Heat (feels-like)" }
+};
+
+function guidanceValueText(check, daily) {
+  if (check.value == null) return "Not in forecast";
+  if (check.id === "storm") return (CODES[daily.weather_code[0]] || ["—"])[0] + " forecast today";
+  if (check.id === "rain") return check.value + "% chance today" + (check.rainSumMm == null ? "" : ` · ~${store.units === "c" ? check.rainSumMm.toFixed(1) + " mm" : (check.rainSumMm / 25.4).toFixed(2) + " in"} model-estimated total`);
+  if (check.id === "uv") return "Max " + check.value.toFixed(0) + " today";
+  if (check.id === "wind") return "Gusts up to " + WIND(check.value) + " today";
+  return "Feels like up to " + T(check.value) + (check.feelsSource === "today" ? " today" : " right now");
+}
+function guidanceThresholdText(check) {
+  if (check.id === "storm") return "Always shows";
+  if (check.id === "rain") return check.threshold + "%+ chance";
+  if (check.id === "uv") return "UV " + check.threshold + "+";
+  if (check.id === "wind") return "Gusts " + WIND(check.threshold) + "+";
+  return "Feels-like " + T(check.threshold) + "+";
+}
+
+function renderGuidance(d) {
+  const c = d.current, daily = d.daily;
+  const result = H.evaluateAdvisories({
+    weatherCode: daily.weather_code[0],
+    rainChanceMax: daily.precipitation_probability_max[0],
+    rainSumMm: daily.precipitation_sum ? daily.precipitation_sum[0] : null,
+    uvMax: daily.uv_index_max[0],
+    gustMaxKmh: daily.wind_gusts_10m_max[0],
+    feelsNowC: c.apparent_temperature,
+    feelsMaxC: daily.apparent_temperature_max ? daily.apparent_temperature_max[0] : null
+  }, guidancePreset);
+  const presetLabel = result.thresholds.label;
+  const copy = {
+    storm: ["alert", "<b>Thunderstorms in today's forecast.</b> Stay indoors during lightning; keep away from open water, tall trees and metal fences."],
+    rain: ["alert warn", `<b>${result.checks[1].value >= 90 ? "Rain almost certain today" : result.checks[1].value >= 70 ? "Rain very likely today" : "Rain likely today"}.</b> Carry an umbrella, allow extra travel time, and take care on wet roads — heavy downpours can flood low spots quickly.`],
+    uv: ["alert warn", `<b>${result.checks[2].value >= 11 ? "Extreme UV today" : result.checks[2].value >= 8 ? "Very high UV today" : "High UV today"}.</b> Sunscreen, shade around midday, and protect your eyes and skin.`],
+    wind: ["alert warn", "<b>Strong wind gusts today.</b> Secure loose items outdoors and take extra care driving or riding, especially on open roads."],
+    heat: ["alert warn", `<b>${result.checks[4].value >= 40 ? "Extreme heat today" : "Hot day — heat to plan around"}.</b> Drink water often, rest in shade, avoid heavy midday exertion, and check on elders and children.`]
+  };
+  let body = "";
+  if (result.active.length) {
+    body = `<div class="alerts">` + result.active.map(check => {
+      const [cls, html] = copy[check.id];
+      const why = check.id === "storm"
+        ? `Why: ${guidanceValueText(check, daily)} — thunderstorms show at every sensitivity.`
+        : `Why: ${guidanceValueText(check, daily)} · shows at ${guidanceThresholdText(check)} on ${presetLabel}.`;
+      return `<div class="${cls}">${AerisIcons.icon(GUIDANCE_META[check.id].icon, 20)}<span>${html}<span class="why">${why}</span></span></div>`;
+    }).join("") + `</div>`;
+  } else {
+    const close = result.closest;
+    body = `<div class="all-clear">${AerisIcons.icon("check", 20)}<span><b>No guidance triggered for ${esc(shortName(placeName))} today</b> on ${presetLabel} sensitivity.` +
+      (close ? `<span class="why" style="display:block;color:var(--muted);font-size:12.5px;margin-top:3px">Closest check: ${GUIDANCE_META[close.id].name.toLowerCase()} — ${guidanceValueText(close, daily).toLowerCase()}, below the ${guidanceThresholdText(close)} cut-off.</span>` : "") +
+      `</span></div>`;
+  }
+  const rows = result.checks.map(check =>
+    `<tr><td>${AerisIcons.icon(GUIDANCE_META[check.id].icon, 15)}${GUIDANCE_META[check.id].name}</td>` +
+    `<td>${guidanceValueText(check, daily)}</td><td>${guidanceThresholdText(check)}</td>` +
+    `<td><span class="status-pill${check.triggered ? " on" : ""}">${check.value == null ? "No data" : check.triggered ? "Showing" : "Below"}</span></td></tr>`).join("");
+  body += `<details class="how" id="guidanceHow"><summary>${AerisIcons.icon("info", 15)}How this guidance is decided</summary>` +
+    `<table class="how-table"><thead><tr><th>Check</th><th>Forecast today</th><th>Shows at (${presetLabel})</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>` +
+    `<p class="how-note">These cut-offs are Aeris's own plain-language thresholds applied to Open-Meteo forecast fields — they are not official warning levels, and official alerts may be issued at different values or for hazards Aeris does not check. Rain chance is a probability, not an amount; any rainfall total shown is a model estimate, not a measurement. Switch sensitivity above to show guidance earlier or only when severe.</p></details>`;
+  $("guidanceBody").innerHTML = body;
+}
+
 function render(d) {
   const c = d.current, daily = d.daily, hourly = d.hourly;
   const [condLabel, kind] = CODES[c.weather_code] || ["—", "cloudy"];
@@ -629,16 +754,7 @@ function render(d) {
     return `<div class="day"><div>${label}</div>${icon(k, false)}<div class="r">${daily.precipitation_probability_max[i] == null ? "" : AerisIcons.icon("droplet", 13) + daily.precipitation_probability_max[i] + "%"}</div><div class="bar"><i style="left:${left}%;width:${width}%"></i></div><div class="mm">${T(daily.temperature_2m_min[i])} · <b>${T(daily.temperature_2m_max[i])}</b></div></div>`;
   }).join("");
 
-  // advisories (derived from the forecast, not official warnings)
-  const adv = [];
-  const todayCode = daily.weather_code[0];
-  if ([95, 96, 99].includes(todayCode)) adv.push(["alert", "storm", "<b>Thunderstorms expected today.</b> Stay indoors during lightning and keep away from open water and tall trees."]);
-  if ((daily.precipitation_probability_max[0] ?? 0) >= 70) adv.push(["alert warn", "rain", `<b>Heavy rain likely today</b> — ${daily.precipitation_probability_max[0]}% chance. Plan for wet roads and possible local flooding.`]);
-  if ((daily.uv_index_max[0] ?? 0) >= 8) adv.push(["alert warn", "uv", `<b>Very high UV today (max ${daily.uv_index_max[0].toFixed(0)}).</b> Sunscreen, shade at midday, protect your eyes.`]);
-  if ((daily.wind_gusts_10m_max[0] ?? 0) >= 50) adv.push(["alert warn", "wind", `<b>Strong wind gusts today</b> — up to ${WIND(daily.wind_gusts_10m_max[0])}. Secure loose items outdoors.`]);
-  if (c.apparent_temperature >= 40) adv.push(["alert warn", "thermometer", `<b>Extreme heat — feels like ${T(c.apparent_temperature)}.</b> Drink water, rest in shade, check on the elderly.`]);
-  $("alerts").style.display = adv.length ? "block" : "none";
-  $("alerts").innerHTML = adv.map(([cls, ic, html]) => `<div class="${cls}">${AerisIcons.icon(ic, 20)}<span>${html}</span></div>`).join("");
+  renderGuidance(d);
 }
 
 // search
